@@ -254,6 +254,12 @@ function getHariNama(tgl: string): string {
   return HARI_INDONESIA_SMK[d.getDay()]
 }
 
+// Tampilkan teks jam tanpa rentang waktu: buang akhiran " (HH:MM - HH:MM)"
+// pada teks jam lama yang tersimpan, supaya tampilannya hanya "Jam Ke-N".
+function tampilJam(teks: string | number | null | undefined): string {
+  return String(teks || '').replace(/\s*\([^)]*\)\s*$/, '')
+}
+
 interface GuruOption {
   email: string
   nama: string
@@ -873,26 +879,12 @@ export default function SmkJurnalPage() {
       const selectedKelasObj = kelasList.find((k) => k.id === Number(selectedKelasId))
       const selectedMapelObj = mapelList.find((m) => m.id === Number(selectedMapelId))
 
-      const startJamObj = masterJamList.find(
-        (j) => j.hari === hari && j.jam_ke === Number(jamMulai)
-      )
-      const endJamObj = masterJamList.find(
-        (j) => j.hari === hari && j.jam_ke === Number(jamSelesai)
-      )
-
-      let jamFormattedText =
+      // Teks jam hanya "Jam Ke-N" (tanpa rentang waktu): waktu master_jam tidak
+      // konsisten antar hari, jadi tidak ditampilkan (permintaan Ketua, 29 Nov 2026).
+      const jamFormattedText =
         Number(jamMulai) === Number(jamSelesai)
           ? `Jam Ke-${jamMulai}`
           : `Jam Ke-${jamMulai} s/d ${jamSelesai}`
-
-      if (startJamObj && endJamObj) {
-        const wMulai = startJamObj.waktu_mulai.slice(0, 5)
-        const wSelesai = endJamObj.waktu_selesai.slice(0, 5)
-        jamFormattedText =
-          Number(jamMulai) === Number(jamSelesai)
-            ? `Jam Ke-${jamMulai} (${wMulai} - ${wSelesai})`
-            : `Jam Ke-${jamMulai} s/d ${jamSelesai} (${wMulai} - ${wSelesai})`
-      }
 
       const namaKelasSimpan =
         selectedKelasId === 'GABUNGAN'
@@ -1720,7 +1712,7 @@ export default function SmkJurnalPage() {
                           <div className="flex items-center justify-between text-[10px] text-stone-400 pt-1.5 border-t border-white/[0.06]">
                             <span className="flex items-center gap-1">
                               <Clock className="w-2.5 h-2.5 text-[#e68490]" />
-                              {item.tanggal} • {item.jam_ke}
+                              {item.tanggal} • {tampilJam(item.jam_ke)}
                             </span>
                             <span className="flex items-center gap-1 font-medium text-stone-300">
                               {item.status === 'Terlaksana' ? (
