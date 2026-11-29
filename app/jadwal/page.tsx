@@ -148,6 +148,12 @@ function parseJamRange(item: Jadwal): { start: number; end: number; jp: number }
   }
 }
 
+// Tampilkan teks jam tanpa rentang waktu: buang akhiran " (HH:MM - HH:MM)"
+// pada teks jam lama yang tersimpan, supaya tampilannya hanya "Jam Ke-N".
+function tampilJam(teks: string | number | null | undefined): string {
+  return String(teks || '').replace(/\s*\([^)]*\)\s*$/, '')
+}
+
 // Mapel sesi gabungan lintas jenjang (satu sesi untuk kelas 7-12 bersama,
 // mis. Qiroah & Pramuka): guru yang sama di hari + jam yang sama untuk
 // mapel gabungan yang sama BUKAN bentrok, melainkan satu sesi yang sama.
@@ -644,7 +650,7 @@ export default function JadwalMengajarPage() {
     if (jamFromMaster.length > 0) {
       return jamFromMaster.map((j) => ({
         jamKe: j.jam_ke,
-        waktu: `${j.waktu_mulai.slice(0, 5)} - ${j.waktu_selesai.slice(0, 5)}`,
+        waktu: `Jam Ke-${j.jam_ke}`,
       }))
     }
     return [1, 2, 3, 4, 5, 6, 7, 8].map((num) => ({
@@ -777,26 +783,12 @@ export default function JadwalMengajarPage() {
       return
     }
 
-    const startJamObj = masterJamList.find(
-      (j) => j.hari === hari && j.jam_ke === Number(jamMulai)
-    )
-    const endJamObj = masterJamList.find(
-      (j) => j.hari === hari && j.jam_ke === Number(jamSelesai)
-    )
-
-    let formattedJamText =
+    // Teks jam hanya "Jam Ke-N" (tanpa rentang waktu): waktu master_jam tidak
+    // konsisten antar hari, jadi tidak ditampilkan (permintaan Ketua, 29 Nov 2026).
+    const formattedJamText =
       Number(jamMulai) === Number(jamSelesai)
         ? `Jam Ke-${jamMulai}`
         : `Jam Ke-${jamMulai} s/d ${jamSelesai}`
-
-    if (startJamObj && endJamObj) {
-      const wMulai = startJamObj.waktu_mulai.slice(0, 5)
-      const wSelesai = endJamObj.waktu_selesai.slice(0, 5)
-      formattedJamText =
-        Number(jamMulai) === Number(jamSelesai)
-          ? `Jam Ke-${jamMulai} (${wMulai} - ${wSelesai})`
-          : `Jam Ke-${jamMulai} s/d ${jamSelesai} (${wMulai} - ${wSelesai})`
-    }
 
     const startInput = Number(jamMulai)
     const endInput = Number(jamSelesai)
@@ -1779,7 +1771,7 @@ export default function JadwalMengajarPage() {
                                       isDarkMode ? 'text-slate-400' : 'text-slate-500'
                                     }`}
                                   >
-                                    ⏰ {tj.jam}
+                                    ⏰ {tampilJam(tj.jam)}
                                   </p>
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -2158,7 +2150,7 @@ export default function JadwalMengajarPage() {
                                                 : 'text-slate-600'
                                             }`}
                                           >
-                                            ⏰ {item.jam}
+                                            ⏰ {tampilJam(item.jam)}
                                           </span>
 
                                           {isJadwalManager && (
@@ -2544,7 +2536,7 @@ export default function JadwalMengajarPage() {
                                 isDarkMode ? 'text-slate-300' : 'text-slate-700'
                               }`}
                             >
-                              ⏰ {item.jam}
+                              ⏰ {tampilJam(item.jam)}
                             </span>
                           </div>
 

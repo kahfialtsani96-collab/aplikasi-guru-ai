@@ -827,28 +827,12 @@ export default function AbsensiPage() {
         : null
       const guruEmailSimpan = resolvedGuru || (isOperator && selectedGuruEmail.trim() ? selectedGuruEmail.trim().toLowerCase() : userEmail.trim().toLowerCase())
 
-      const startJamObj = masterJamList.find(
-        (j) => j.hari === hari && j.jam_ke === Number(jamMulai)
-      )
-      const endJamObj = masterJamList.find(
-        (j) => j.hari === hari && j.jam_ke === Number(jamSelesai)
-      )
-
-      let jamFormattedText =
+      // Teks jam hanya "Jam Ke-N" (tanpa rentang waktu): waktu master_jam tidak
+      // konsisten antar hari, jadi tidak ditampilkan (permintaan Ketua, 29 Nov 2026).
+      const jamFormattedText =
         Number(jamMulai) === Number(jamSelesai)
           ? `Jam Ke-${jamMulai}`
           : `Jam Ke-${jamMulai} s/d ${jamSelesai}`
-
-      if (startJamObj && endJamObj) {
-        const wMulai = startJamObj.waktu_mulai.slice(0, 5)
-        const wSelesai = endJamObj.waktu_selesai.slice(0, 5)
-
-        if (Number(jamMulai) === Number(jamSelesai)) {
-          jamFormattedText = `Jam Ke-${jamMulai} (${wMulai} - ${wSelesai})`
-        } else {
-          jamFormattedText = `Jam Ke-${jamMulai} s/d ${jamSelesai} (${wMulai} - ${wSelesai})`
-        }
-      }
 
       const rowsToInsert = processedSiswa.map((siswa) => {
         let namaKelasVal =

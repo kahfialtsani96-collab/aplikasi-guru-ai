@@ -89,6 +89,12 @@ function parseJadwalJamRangeText(item: { jam?: string | null; jam_ke?: number | 
   return { start: v, end: v }
 }
 
+// Tampilkan teks jam tanpa rentang waktu: buang akhiran " (HH:MM - HH:MM)"
+// pada teks jam lama yang tersimpan, supaya tampilannya hanya "Jam Ke-N".
+function tampilJam(teks: string | number | null | undefined): string {
+  return String(teks || '').replace(/\s*\([^)]*\)\s*$/, '')
+}
+
 // Nama hari Indonesia untuk lookup jadwal dari tanggal
 const HARI_INDONESIA_JURNAL = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 
@@ -787,20 +793,12 @@ export default function AgendaMengajarPage() {
       const selectedKelasObj = kelasList.find((k) => k.id === Number(selectedKelasId))
       const selectedMapelObj = mapelList.find((m) => m.id === Number(selectedMapelId))
 
-      const startJamObj = masterJamList.find((j) => j.hari === hari && j.jam_ke === Number(jamMulai))
-      const endJamObj = masterJamList.find((j) => j.hari === hari && j.jam_ke === Number(jamSelesai))
-
-      let jamFormattedText = `Jam Ke-${jamMulai}`
-      if (startJamObj && endJamObj) {
-        const wMulai = startJamObj.waktu_mulai.slice(0, 5)
-        const wSelesai = endJamObj.waktu_selesai.slice(0, 5)
-
-        if (Number(jamMulai) === Number(jamSelesai)) {
-          jamFormattedText = `Jam Ke-${jamMulai} (${wMulai} - ${wSelesai})`
-        } else {
-          jamFormattedText = `Jam Ke-${jamMulai} s/d ${jamSelesai} (${wMulai} - ${wSelesai})`
-        }
-      }
+      // Teks jam hanya "Jam Ke-N" (tanpa rentang waktu): waktu master_jam tidak
+      // konsisten antar hari, jadi tidak ditampilkan (permintaan Ketua, 29 Nov 2026).
+      const jamFormattedText =
+        Number(jamMulai) === Number(jamSelesai)
+          ? `Jam Ke-${jamMulai}`
+          : `Jam Ke-${jamMulai} s/d ${jamSelesai}`
 
       const namaKelasSimpan = selectedKelasId === 'GABUNGAN' 
         ? 'Gabungan (Semua Kelas)' 
@@ -1443,7 +1441,7 @@ export default function AgendaMengajarPage() {
                           <span className={`text-[11px] font-extrabold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                             {item.kelas} • {item.mapel}
                           </span>
-                          <span className="text-[10px] font-bold text-indigo-400">{item.jam_ke}</span>
+                          <span className="text-[10px] font-bold text-indigo-400">{tampilJam(item.jam_ke)}</span>
                         </div>
 
                         <p className={`text-[11px] font-bold leading-tight ${isDarkMode ? 'text-slate-200' : 'text-slate-800'}`}>
@@ -1576,7 +1574,7 @@ export default function AgendaMengajarPage() {
                       >
                         <div className="flex items-center justify-between text-[11px] font-bold">
                           <span className={isDarkMode ? 'text-slate-400' : 'text-slate-600'}>
-                            <CalendarDays className="w-4 h-4 inline-block align-middle" /> {item.tanggal} ({item.jam_ke})
+                            <CalendarDays className="w-4 h-4 inline-block align-middle" /> {item.tanggal} ({tampilJam(item.jam_ke)})
                           </span>
                           <span className={`px-1.5 py-0.2 rounded font-black text-[9px] uppercase ${
                             item.status === 'Terlaksana'

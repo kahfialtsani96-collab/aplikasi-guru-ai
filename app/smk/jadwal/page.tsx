@@ -415,22 +415,6 @@ export default function SmkJadwalPage() {
     return filtered.length > 0 ? filtered : listMapel
   }, [formGuruEmail, listGuru, listGuruMapel, listMapel])
 
-  const getTimeSlotLabel = useCallback(
-    (hari: string, jamKe: number): string | null => {
-      const smkJam = listMasterJam.find(
-        (mj) =>
-          (mj.jenjang || '').toUpperCase() === 'SMK' &&
-          Number(mj.jam_ke) === Number(jamKe) &&
-          (!mj.hari || mj.hari.toLowerCase() === hari.toLowerCase())
-      )
-      if (smkJam?.waktu_mulai && smkJam?.waktu_selesai) {
-        return `${smkJam.waktu_mulai.slice(0, 5)} - ${smkJam.waktu_selesai.slice(0, 5)}`
-      }
-      return null
-    },
-    [listMasterJam]
-  )
-
   const jadwalOnSelectedHari = useMemo(() => {
     return listJadwalSmk.filter(
       (j) => (j.hari || '').trim().toLowerCase() === selectedHari.toLowerCase()
@@ -735,8 +719,9 @@ export default function SmkJadwalPage() {
       }
 
       const rowsToInsert = targetJamList.flatMap((jp) => {
-        const autoTime = getTimeSlotLabel(formHari, jp)
-        const finalJamText = formJamCustom.trim() || autoTime || `Jam Ke-${jp}`
+        // Teks jam hanya "Jam Ke-N" (tanpa rentang waktu): waktu master_jam tidak
+        // konsisten antar hari, jadi tidak ditampilkan (permintaan Ketua, 29 Nov 2026).
+        const finalJamText = formJamCustom.trim() || `Jam Ke-${jp}`
         return targetClasses.map((kelasTarget) => ({
           hari: formHari,
           jam_ke: jp,
@@ -1332,14 +1317,14 @@ export default function SmkJadwalPage() {
                       )
                     )
 
-                  const timeStart = getTimeSlotLabel(group.hari, group.jamStart)
-                  const timeEnd = getTimeSlotLabel(group.hari, group.jamEnd)
+                  // Teks jam kustom lama yang hanya berisi rentang waktu
+                  // ("07:30 - 08:00") juga tidak ditampilkan lagi.
                   const combinedTimeLabel =
-                    timeStart && timeEnd
-                      ? `${timeStart.split(' - ')[0]} - ${timeEnd.split(' - ')[1]}`
-                      : group.customJam && !group.customJam.startsWith('Jam Ke-')
-                        ? group.customJam
-                        : null
+                    group.customJam &&
+                    !group.customJam.startsWith('Jam Ke-') &&
+                    !/^\d{2}:\d{2}\s*-\s*\d{2}:\d{2}$/.test(group.customJam.trim())
+                      ? group.customJam
+                      : null
 
                   return (
                     <div
@@ -1465,18 +1450,12 @@ export default function SmkJadwalPage() {
                   </thead>
                   <tbody className="divide-y divide-white/10 text-xs">
                     {dynamicJamSlots.map((jamKe) => {
-                      const timeSlot = getTimeSlotLabel(selectedHari, jamKe)
                       return (
                         <tr key={jamKe} className="hover:bg-white/[0.02]">
                           <td className="p-3 align-top bg-black/25">
                             <span className="font-black text-amber-300 block">
                               Jam Ke-{jamKe}
                             </span>
-                            {timeSlot && (
-                              <span className="text-[10px] text-slate-400 block mt-0.5">
-                                {timeSlot}
-                              </span>
-                            )}
                           </td>
 
                           {listKelas
