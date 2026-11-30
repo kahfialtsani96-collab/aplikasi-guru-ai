@@ -224,6 +224,9 @@ interface TugasRow {
   nama_kegiatan: string
   guru_ids: number[]
   nominal: number
+  // true = hari kegiatan, guru-guru ini TIDAK ada KBM di tanggal itu.
+  // JP tanggal itu dilewati saat Tarik & Hitung; transport tetap dihitung.
+  tanpa_kbm?: boolean
   updated_by?: string | null
   updated_at?: string | null
 }
@@ -267,6 +270,9 @@ interface RekapRow {
   detailJp?: JpDetail[]
   detailTransport?: string[]
   detailTugas?: TugasDetail[]
+  // Tanggal JP yang dilewati karena hari kegiatan tanpa KBM (bukan dari
+  // rekap tersimpan — dihitung ulang tiap Tarik & Hitung / buka Detail).
+  detailJpDilewati?: string[]
 }
 
 // Status kartu bulanan dari baris rekap tersimpan (dipakai grid kartu bulanan).
@@ -293,6 +299,7 @@ interface TugasDetail {
   tanggal: string
   nama_kegiatan: string
   nominal: number
+  tanpa_kbm?: boolean
 }
 
 // =====================================================================
@@ -503,17 +510,35 @@ function susunDetailGuru(args: {
   detailTransport: string[]
   detailTugas: TugasDetail[]
   transportDates: Set<string>
+  // Tanggal jurnal yang JP-nya dilewati karena hari kegiatan tanpa KBM.
+  jpDilewati: string[]
 } {
   let jumlahJp = 0
   const transportDates = new Set<string>()
   const detailJp: JpDetail[] = []
+  const jpDilewati: string[] = []
   const jurnalRec = args.jurnalRec
+
+  // Tanggal hari kegiatan tanpa KBM untuk guru ini (dari tugas tambahan
+  // yang dicentang "Hari ini tidak ada KBM"). Dipakai untuk melewati JP.
+  const tanpaKbmDates = new Set<string>()
+  args.tugasItems.forEach((t) => {
+    if (t.tanpa_kbm === true && t.tanggal) tanpaKbmDates.add(String(t.tanggal).slice(0, 10))
+  })
 
   if (!args.isStafPiket && jurnalRec) {
     // Agregasi per tanggal: total JP = jumlah slot unik hari itu (deduplikasi gabungan)
     jurnalRec.dateSlots.forEach((daySet, tgl) => {
       const arr = Array.from(daySet).sort((a, b) => a - b)
+      // Tanggal SELALU masuk hari transport — termasuk hari kegiatan tanpa
+      // KBM (keputusan Ketua: transport tetap dihitung, hanya JP dilewati).
       transportDates.add(tgl)
+      // Hari kegiatan tanpa KBM: JP tanggal ini dilewati (jangan dihitung),
+      // tapi tanggalnya sudah masuk transport di atas.
+      if (tanpaKbmDates.has(String(tgl).slice(0, 10))) {
+        jpDilewati.push(tgl)
+        return
+      }
       jumlahJp += arr.length
       detailJp.push({
         tanggal: tgl,
@@ -533,6 +558,7 @@ function susunDetailGuru(args: {
       tanggal: t.tanggal || '',
       nama_kegiatan: t.nama_kegiatan || '',
       nominal: Number(t.nominal) || 0,
+      tanpa_kbm: t.tanpa_kbm === true,
     })
   })
   detailTugas.sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)))
@@ -543,12 +569,15 @@ function susunDetailGuru(args: {
     args.absensiDates.forEach((tgl) => transportDates.add(tgl))
   }
 
+  jpDilewati.sort()
+
   return {
     jumlahJp,
     detailJp,
     detailTransport: Array.from(transportDates),
     detailTugas,
     transportDates,
+    jpDilewati,
   }
 }
 
@@ -1039,6 +1068,8 @@ export default function HonorariumPage() {
   const [tugasKegiatan, setTugasKegiatan] = useState('')
   const [tugasGuruIds, setTugasGuruIds] = useState<number[]>([])
   const [tugasNominal, setTugasNominal] = useState(0)
+  // true = hari kegiatan, guru-guru ini TIDAK ada KBM di tanggal itu.
+  const [tugasTanpaKbm, setTugasTanpaKbm] = useState(false)
 
 
   const [saving, setSaving] = useState(false)
@@ -1404,6 +1435,7 @@ export default function HonorariumPage() {
         detailJp: det.detailJp,
         detailTransport: det.detailTransport,
         detailTugas: det.detailTugas,
+        detailJpDilewati: det.jpDilewati,
         tunjangan_jabatan: n(p.tunjangan_jabatan),
         tunjangan_masa_kerja: n(p.tunjangan_masa_kerja),
         pembina: n(p.pembina),
@@ -1439,7 +1471,7 @@ export default function HonorariumPage() {
       absensiDates: absensiMap.get(email),
       tugasItems,
     })
-    return { detailJp: det.detailJp, detailTransport: det.detailTransport, detailTugas: det.detailTugas }
+    return { detailJp: det.detailJp, detailTransport: det.detailTransport, detailTugas: det.detailTugas, detailJpDilewati: det.jpDilewati }
   }, [guruList, penerimaList, tugasList])
 
   // Lengkapi field detail (detailJp/detailTransport/detailTugas) pada baris
@@ -1456,7 +1488,7 @@ export default function HonorariumPage() {
         setRekapList((prev) =>
           prev.map((r) =>
             r.guru_id === guruId && r.periode === periode
-              ? { ...r, detailJp: det.detailJp, detailTransport: det.detailTransport, detailTugas: det.detailTugas }
+              ? { ...r, detailJp: det.detailJp, detailTransport: det.detailTransport, detailTugas: det.detailTugas, detailJpDilewati: det.detailJpDilewati }
               : r
           )
         )
@@ -1680,6 +1712,7 @@ export default function HonorariumPage() {
         p_nama_kegiatan: tugasKegiatan.trim(),
         p_guru_ids: tugasGuruIds,
         p_nominal: n(tugasNominal),
+        p_tanpa_kbm: tugasTanpaKbm,
       })
       if (error) throw error
       setShowTugasModal(false)
@@ -1687,6 +1720,7 @@ export default function HonorariumPage() {
       setTugasKegiatan('')
       setTugasGuruIds([])
       setTugasNominal(0)
+      setTugasTanpaKbm(false)
       await reloadTugas()
       showToast('ok', 'Tugas tambahan berhasil dicatat.')
       await logAudit('rekap', 'Mencatat Tugas Tambahan')
@@ -2745,7 +2779,7 @@ export default function HonorariumPage() {
                                   {[...personalRow.detailTugas].sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal))).map((t, i) => (
                                     <tr key={i} className={`border-t ${isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                                       <td className="p-1.5 whitespace-nowrap font-bold">{formatTanggalSingkat(t.tanggal)}</td>
-                                      <td className="p-1.5">{t.nama_kegiatan || '-'}</td>
+                                      <td className="p-1.5">{t.nama_kegiatan || '-'}{t.tanpa_kbm ? <span className="ml-1.5 inline-block text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-400 align-middle">Tanpa KBM</span> : null}</td>
                                       <td className="p-1.5 text-right font-bold whitespace-nowrap">{formatRupiah(Number(t.nominal) || 0)}</td>
                                     </tr>
                                   ))}
@@ -2962,6 +2996,14 @@ export default function HonorariumPage() {
                   })}
                 </div>
               </div>
+              <label className={`flex items-start gap-2.5 border rounded-xl px-3 py-2.5 cursor-pointer ${isDarkMode ? 'bg-amber-500/5 border-amber-500/30' : 'bg-amber-50 border-amber-300'}`}>
+                <input type="checkbox" checked={tugasTanpaKbm} onChange={(e) => setTugasTanpaKbm(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 accent-amber-500 cursor-pointer" />
+                <span>
+                  <span className={`block text-xs font-extrabold ${isDarkMode ? 'text-amber-300' : 'text-amber-700'}`}>Hari ini tidak ada KBM</span>
+                  <span className={`block text-[11px] font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>JP guru ini di tanggal itu tidak dihitung; transport tetap dihitung.</span>
+                </span>
+              </label>
               <button type="submit" disabled={saving}
                 className="w-full text-xs font-black py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-40 cursor-pointer">
                 {saving ? 'Menyimpan...' : 'Simpan Tugas Tambahan'}
@@ -3048,6 +3090,9 @@ export default function HonorariumPage() {
                             </tbody>
                           </table>
                         </div>
+                        {drow.detailJpDilewati && drow.detailJpDilewati.length > 0 && (
+                          <p className="text-[10px] font-medium text-amber-400 mt-1">JP dilewati (hari kegiatan, tanpa KBM): {drow.detailJpDilewati.map((d) => formatTanggalSingkat(d)).join(', ')}</p>
+                        )}
                       </div>
                     )}
                     {drow.detailTugas && drow.detailTugas.length > 0 && (
@@ -3066,7 +3111,7 @@ export default function HonorariumPage() {
                               {[...drow.detailTugas].sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal))).map((t, i) => (
                                 <tr key={i} className={`border-t ${isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                                   <td className="p-1.5 whitespace-nowrap font-bold">{formatTanggalSingkat(t.tanggal)}</td>
-                                  <td className="p-1.5">{t.nama_kegiatan || '-'}</td>
+                                  <td className="p-1.5">{t.nama_kegiatan || '-'}{t.tanpa_kbm ? <span className="ml-1.5 inline-block text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-400 align-middle">Tanpa KBM</span> : null}</td>
                                   <td className="p-1.5 text-right font-bold whitespace-nowrap">{formatRupiah(Number(t.nominal) || 0)}</td>
                                 </tr>
                               ))}
