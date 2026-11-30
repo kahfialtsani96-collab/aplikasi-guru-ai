@@ -559,6 +559,9 @@ export default function LaporanPage() {
   const [filterMapelBankSoalId, setFilterMapelBankSoalId] = useState<number | null>(null)
   // Rapor Per Siswa & Modal Live Preview Editor
   const [filterKelasRapor, setFilterKelasRapor] = useState('')
+  // ID kelas yang diajar guru login (dari tabel jadwal — BUKAN guru_mapel,
+  // karena guru_mapel hanya relasi guru↔mapel tanpa kelas).
+  const [kelasDiajarIds, setKelasDiajarIds] = useState<number[]>([])
   const [selectedSiswaRapor, setSelectedSiswaRapor] = useState('')
   const [isRaporPreviewOpen, setIsRaporPreviewOpen] = useState(false)
   const [raporPreviewHtml, setRaporPreviewHtml] = useState('')
@@ -763,6 +766,26 @@ export default function LaporanPage() {
         }
       }
 
+      // Kelas yang diajar guru login — dari tabel jadwal (guru_id → kelas_id).
+      // Dipakai aturan akses rapor: guru boleh buka rapor kelas yang diajar.
+      let kelasDiajar: number[] = []
+      if (!isStrictOperator && guruId) {
+        const { data: dataJadwalGuru } = await supabase
+          .from('jadwal')
+          .select('kelas_id')
+          .eq('guru_id', guruId)
+        if (dataJadwalGuru) {
+          kelasDiajar = Array.from(
+            new Set(
+              dataJadwalGuru
+                .map((j: any) => Number(j.kelas_id))
+                .filter((n: number) => Number.isFinite(n))
+            )
+          )
+        }
+        setKelasDiajarIds(kelasDiajar)
+      }
+
       const { data: dataKelas } = await supabase
         .from('kelas')
         .select('id, nama_kelas, tingkat, jenjang, wali_kelas_id')
@@ -800,7 +823,11 @@ export default function LaporanPage() {
             setFilterKelasBimbingan(String(kelasBinaan.id))
           } else {
             setWaliKelasAssignedId(null)
-            setFilterKelasRapor('')
+            // Bukan wali kelas: default ke kelas pertama yang diajar (urut 7–12)
+            const pertamaDiajar = mappedKelas.find((k: any) =>
+              kelasDiajar.includes(Number(k.id))
+            )
+            setFilterKelasRapor(pertamaDiajar ? String(pertamaDiajar.id) : '')
           }
         }
       }
@@ -3539,11 +3566,16 @@ export default function LaporanPage() {
     alert('✅ Pengaturan profil kepsek & stempel cetakan berhasil disimpan secara permanen!')
   }
 
+  // Aturan akses rapor: operator → semua kelas; guru → gabungan (union)
+  // kelas perwalian + kelas yang diajar (dari jadwal).
   const kelasRaporOptions = isStrictOperatorRole
     ? kelasList
-    : waliKelasAssignedId
-    ? kelasList.filter((k) => Number(k.id) === Number(waliKelasAssignedId))
-    : []
+    : kelasList.filter(
+        (k) =>
+          (waliKelasAssignedId != null &&
+            Number(k.id) === Number(waliKelasAssignedId)) ||
+          kelasDiajarIds.includes(Number(k.id))
+      )
 
   const siswaRaporOptions = useMemo(() => {
     if (!filterKelasRapor) return []
@@ -3914,8 +3946,11 @@ export default function LaporanPage() {
                   <div>
                     <label className="block text-[10px] font-extrabold uppercase mb-1 text-emerald-200">
                       1. KELAS PERWALIAN (URUT 7–12){' '}
-                      {!isStrictOperatorRole && waliKelasAssignedId
-                        ? '(TERKUNCI SESUAI TUGAS)'
+                      {!isStrictOperatorRole && kelasRaporOptions.length === 1
+                        ? Number(kelasRaporOptions[0].id) ===
+                          Number(waliKelasAssignedId)
+                          ? '(TERKUNCI SESUAI TUGAS)'
+                          : '(TERKUNCI — HANYA 1 KELAS DIAJAR)'
                         : ''}
                     </label>
                     <select
@@ -3924,12 +3959,14 @@ export default function LaporanPage() {
                         setFilterKelasRapor(e.target.value)
                         setSelectedSiswaRapor('')
                       }}
-                      disabled={!isStrictOperatorRole}
+                      disabled={
+                        !isStrictOperatorRole && kelasRaporOptions.length <= 1
+                      }
                       className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none disabled:bg-emerald-100 disabled:text-emerald-950 disabled:cursor-not-allowed"
                     >
                       {isStrictOperatorRole && <option value="">Pilih Kelas (7–12)</option>}
                       {kelasRaporOptions.length === 0 ? (
-                        <option value="">(Khusus Wali Kelas / Operator)</option>
+                        <option value="">(Khusus guru yang mengajar di kelas / Operator)</option>
                       ) : isStrictOperatorRole ? (
                         renderKelasOptGroups(false)
                       ) : (
