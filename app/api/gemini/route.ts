@@ -152,8 +152,9 @@ Aturan Penulisan WAJIB:
    - Nilai 79-85: "Menunjukkan penguasaan yang baik dalam..."
    - Nilai 75-78: "Menunjukkan penguasaan yang cukup baik dalam..."
    - Nilai < 75 atau belum ada nilai ("-"): "Perlu bimbingan lebih lanjut dalam memahami..."
-4. Integrasikan topik materi dari kolom "materiJurnal" jika tersedia. Jika "materiJurnal" kosong, sebutkan kompetensi esensial mata pelajaran tersebut secara ringkas.
-5. Output WAJIB berupa JSON Object dengan format persis seperti ini:
+4. DILARANG menyebut bentuk penilaian sebagai hal yang dikuasai: jangan pernah menulis kata sumatif, formatif, ulangan, UTS, UAS, tugas, tes, ujian, atau penilaian sebagai objek penguasaan. Deskripsi harus menggambarkan penguasaan terhadap MATERI/KOMPETENSI-nya (konsep, keterampilan, atau topik dari materiJurnal), bukan terhadap alat penilaiannya. Contoh yang DILARANG: "dalam mengerjakan sumatif...", "dalam mengikuti ulangan...". Contoh yang BENAR: "dalam memahami [konsep/materi] dan menerapkannya...".
+5. Integrasikan topik materi dari kolom "materiJurnal" jika tersedia dan bermakna. Jika "materiJurnal" kosong ATAU hanya berisi label umum (misalnya "bab 2", "bab 3", "materi", atau "bab ..." tanpa nama topik), jangan menulis "materi bab ..." secara generik, sebutkan kompetensi esensial mata pelajaran tersebut secara SPESIFIK (konsep atau keterampilan utama mapel itu).
+6. Output WAJIB berupa JSON Object dengan format persis seperti ini:
 {
   "descriptions": {
     "<id_atau_nama_mapel>": "<teks_deskripsi_singkat>"
