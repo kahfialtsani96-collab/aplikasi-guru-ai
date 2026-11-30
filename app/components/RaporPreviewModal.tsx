@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { FileEdit, X, Printer, Sparkles, Pencil } from 'lucide-react'
 import {
   generateAiCapaianRapor,
+  getPredikatRapor,
   RaporMapelContextItem,
 } from '../utils/raporBuilder'
 
@@ -42,6 +43,52 @@ export default function RaporPreviewModal({
 
   if (!isOpen) return null
 
+  // Sinkronkan nilai & predikat dengan angka yang sedang tampil di layar.
+  // Guru mengetik nilai langsung di tabel LIVE EDITOR (contentEditable) — angka
+  // itu tidak masuk database, jadi `meta.mapelContexts` (dibangun dari database
+  // saat rapor dibuat) masih berisi nilai lama/null. Helper ini membaca ulang
+  // nilai dari DOM per baris akademik (kolom: No | Mapel | KKM | Nilai Akhir |
+  // Predikat | Capaian), menghitung ulang predikatnya dengan getPredikatRapor
+  // yang sama dengan builder, dan mengembalikan peta nilai-per-mapel (kunci id
+  // dan nama mapel) untuk dikirim ke AI. Baris tanpa nilai valid ('-', kosong,
+  // atau bukan angka) dilewati — predikat & konteksnya dibiarkan apa adanya.
+  const syncNilaiDanPredikatDariLayar = (): Map<string, number> => {
+    const nilaiLayar = new Map<string, number>()
+    if (!meta || !raporPreviewRef.current) return nilaiLayar
+
+    const descCells = raporPreviewRef.current.querySelectorAll<HTMLElement>(
+      '[data-mapel-desc-id]'
+    )
+    descCells.forEach((cell: HTMLElement) => {
+      const row = cell.closest('tr')
+      if (!row) return
+      const tds = row.querySelectorAll('td')
+      const nilaiCell = tds[3]
+      const predikatCell = tds[4]
+      if (!nilaiCell || !predikatCell) return
+
+      const raw = (nilaiCell.textContent || '').trim().replace(',', '.')
+      if (raw === '' || raw === '-') return
+      const nilai = parseFloat(raw)
+      if (!Number.isFinite(nilai)) return
+
+      // Samakan dengan builder: nilaiAkhir dibulatkan ke bilangan bulat.
+      const nilaiBulat = Math.round(nilai)
+      const predObj = getPredikatRapor(
+        nilaiBulat,
+        cell.getAttribute('data-mapel-desc-name') || ''
+      )
+      predikatCell.textContent = `${predObj.huruf} (${predObj.keterangan})`
+
+      const mId = cell.getAttribute('data-mapel-desc-id') || ''
+      const mName = cell.getAttribute('data-mapel-desc-name') || ''
+      if (mId) nilaiLayar.set(mId, nilaiBulat)
+      if (mName) nilaiLayar.set(mName, nilaiBulat)
+    })
+
+    return nilaiLayar
+  }
+
   const handleGenerateAiDescriptions = async () => {
     if (!meta || !raporPreviewRef.current) return
     if (!meta.mapelContexts || meta.mapelContexts.length === 0) {
@@ -52,11 +99,22 @@ export default function RaporPreviewModal({
     setIsGeneratingAi(true)
     setAiStatusMsg('Menyusun deskripsi AI...')
     try {
+      // Baca dulu angka yang sedang tampil di layar (hasil edit guru) —
+      // predikat di layar ikut dihitung ulang di dalam helper ini — lalu
+      // kirim konteks yang sudah disinkron ke AI, bukan konteks mentah
+      // dari database.
+      const nilaiLayar = syncNilaiDanPredikatDariLayar()
+      const mapelContexts = (meta.mapelContexts || []).map((m) => {
+        const nilaiBaru =
+          nilaiLayar.get(String(m.id)) ?? nilaiLayar.get(m.nama)
+        return nilaiBaru !== undefined ? { ...m, nilaiAkhir: nilaiBaru } : m
+      })
+
       const descriptions = await generateAiCapaianRapor({
         namaSiswa: meta.namaSiswa,
         unit: meta.unit,
         faseKelas: `${meta.kelasStr} / Fase ${meta.faseKurikulum}`,
-        mapelContexts: meta.mapelContexts,
+        mapelContexts,
       })
 
       const cells = raporPreviewRef.current.querySelectorAll<HTMLElement>(
@@ -86,6 +144,8 @@ export default function RaporPreviewModal({
   }
 
   const handlePrintClick = () => {
+    // Hitung ulang predikat dari nilai yang tampil di layar sebelum mencetak.
+    syncNilaiDanPredikatDariLayar()
     const editedHtml = raporPreviewRef.current
       ? raporPreviewRef.current.innerHTML
       : htmlContent
@@ -96,6 +156,8 @@ export default function RaporPreviewModal({
   }
 
   const handleDownloadWordClick = () => {
+    // Hitung ulang predikat dari nilai yang tampil di layar sebelum mengunduh.
+    syncNilaiDanPredikatDariLayar()
     const editedHtml = raporPreviewRef.current
       ? raporPreviewRef.current.innerHTML
       : htmlContent
