@@ -370,21 +370,29 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
     )
   }
 
+  // Nilai akhir rapor: utamakan kolom nilai_akhir (nilai final yang disimpan
+  // guru dari live editor rapor), bila kosong pakai rata-rata komponen
+  // tugas/UTS/UAS yang benar-benar ada (> 0) seperti sebelumnya. Dipakai
+  // mapel akademik, Qiro'ah, dan ekstrakurikuler supaya konsisten.
+  const resolveNilaiAkhir = (rowN: any): { hasNilai: boolean; avgNum: number | null } => {
+    const akhir = rowN?.nilai_akhir
+    if (typeof akhir === 'number' && Number.isFinite(akhir)) {
+      return { hasNilai: true, avgNum: Math.round(akhir) }
+    }
+    const komps = [rowN?.nilai_tugas, rowN?.nilai_uts, rowN?.nilai_uas].filter(
+      (v): v is number => typeof v === 'number' && v > 0
+    )
+    if (komps.length === 0) return { hasNilai: false, avgNum: null }
+    return { hasNilai: true, avgNum: Math.round(komps.reduce((a, b) => a + b, 0) / komps.length) }
+  }
+
   const rowQiroah = (nilaiSiswa || []).find((n: any) => /qiro/i.test(n.mata_pelajaran || ''))
   // Tanpa nilai Qiroah sama sekali, jangan tampilkan nilai palsu.
-  // Sama seperti mapel akademik: tidak ada komponen nilai > 0 berarti belum dinilai.
-  const kompsQiroah = rowQiroah
-    ? [rowQiroah.nilai_tugas, rowQiroah.nilai_uts, rowQiroah.nilai_uas].filter(
-        (v): v is number => typeof v === 'number' && v > 0
-      )
-    : []
-  const hasNilaiQiroah = kompsQiroah.length > 0
-  const nilaiQiroahNum = hasNilaiQiroah
-    ? Math.round(kompsQiroah.reduce((a, b) => a + b, 0) / kompsQiroah.length)
-    : null
-  const predikatQiroah = hasNilaiQiroah
-    ? getPredikatRapor(nilaiQiroahNum as number, "Qiro'ah & Tahfidz")
-    : null
+  const { hasNilai: hasNilaiQiroah, avgNum: nilaiQiroahNum } = resolveNilaiAkhir(rowQiroah)
+  const predikatQiroah =
+    hasNilaiQiroah && nilaiQiroahNum !== null
+      ? getPredikatRapor(nilaiQiroahNum, "Qiro'ah & Tahfidz")
+      : null
 
   const mapelContexts: RaporMapelContextItem[] = []
   const groupedSections = new Map<string, typeof filteredAcademicMapel>()
@@ -410,15 +418,9 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
 
       items.forEach((mapel, idx) => {
         const rowN = findNilaiRow(mapel.id, mapel.nama) || {}
-        const t = rowN.nilai_tugas ?? 0
-        const u = rowN.nilai_uts ?? 0
-        const a = rowN.nilai_uas ?? 0
-        const komps = [t, u, a].filter((v) => v > 0)
-        const hasNilai = komps.length > 0
-        const avgNum = hasNilai
-          ? Math.round(komps.reduce((x, y) => x + y, 0) / komps.length)
-          : 0
-        const predObj = hasNilai ? getPredikatRapor(avgNum, mapel.nama) : null
+        const { hasNilai, avgNum } = resolveNilaiAkhir(rowN)
+        const predObj =
+          hasNilai && avgNum !== null ? getPredikatRapor(avgNum, mapel.nama) : null
 
         const materiJurnal = materiPerMapelMap.get(mapel.nama.toLowerCase()) || ''
         mapelContexts.push({
@@ -782,17 +784,12 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
                 ? mapelEkskul
                     .map((m, idx) => {
                       const rowN = findNilaiRow(m.id, m.nama) || {}
-                      // Sama seperti mapel akademik: rata-rata hanya dari
-                      // komponen nilai yang benar-benar ada (> 0). Tanpa
+                      // Sama seperti mapel akademik: utamakan nilai_akhir,
+                      // bila kosong rata-rata komponen yang ada (> 0). Tanpa
                       // nilai sama sekali, jangan tampilkan predikat palsu.
-                      const komps = [rowN.nilai_tugas, rowN.nilai_uts, rowN.nilai_uas].filter(
-                        (v): v is number => typeof v === 'number' && v > 0
-                      )
-                      const hasNilai = komps.length > 0
-                      const avg = hasNilai
-                        ? Math.round(komps.reduce((a, b) => a + b, 0) / komps.length)
-                        : null
-                      const predObj = hasNilai ? getPredikatRapor(avg as number, m.nama) : null
+                      const { hasNilai, avgNum: avg } = resolveNilaiAkhir(rowN)
+                      const predObj =
+                        hasNilai && avg !== null ? getPredikatRapor(avg, m.nama) : null
                       return `
                       <tr>
                         <td style="text-align: center;">${idx + 1}</td>

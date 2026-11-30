@@ -3086,6 +3086,9 @@ export default function LaporanPage() {
       setRaporPreviewHtml(docData.htmlRaporLengkap)
       setRaporPreviewMeta({
         namaSiswa: docData.targetSiswa.nama_lengkap,
+        siswaId: docData.targetSiswa.id,
+        kelasId: docData.targetSiswa.kelas_id ?? null,
+        tahunAjaran: selectedTahunAjaran,
         kelasStr: docData.namaKelasStr,
         unit: docData.unitSiswa,
         faseKurikulum: docData.faseKurikulum,

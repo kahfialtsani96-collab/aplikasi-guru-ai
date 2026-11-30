@@ -1,15 +1,32 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { FileEdit, X, Printer, Sparkles, Pencil } from 'lucide-react'
+import { FileEdit, X, Printer, Sparkles, Pencil, Save } from 'lucide-react'
+import { createClient } from '@supabase/supabase-js'
 import {
   generateAiCapaianRapor,
   getPredikatRapor,
   RaporMapelContextItem,
 } from '../utils/raporBuilder'
 
+// Client Supabase (pola yang sama seperti halaman nilai): dipakai untuk
+// menyimpan nilai_akhir dari live editor ke tabel `nilai`.
+const getSupabaseUrl = () =>
+  (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://kvrulbdvgxfrtmznpjnm.supabase.co')
+    .replace(/['"]/g, '')
+    .trim()
+const getSupabaseAnonKey = () =>
+  (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder').replace(/['"]/g, '').trim()
+const supabase = createClient(getSupabaseUrl(), getSupabaseAnonKey())
+
 export interface RaporPreviewMeta {
   namaSiswa: string
+  // Diisi dari halaman laporan saat pratinjau dibuka — dibutuhkan tombol
+  // "Simpan Nilai" untuk upsert ke tabel `nilai`. Opsional supaya pratinjau
+  // tetap bisa dibuka; bila tidak ada, tombol Simpan menampilkan alert.
+  siswaId?: number
+  kelasId?: number | null
+  tahunAjaran?: string
   kelasStr: string
   unit: 'SMP' | 'SMK'
   faseKurikulum: string
@@ -40,6 +57,8 @@ export default function RaporPreviewModal({
   const raporPreviewRef = useRef<HTMLDivElement>(null)
   const [isGeneratingAi, setIsGeneratingAi] = useState(false)
   const [aiStatusMsg, setAiStatusMsg] = useState('')
+  const [isSavingNilai, setIsSavingNilai] = useState(false)
+  const [saveStatusMsg, setSaveStatusMsg] = useState('')
 
   if (!isOpen) return null
 
@@ -143,6 +162,85 @@ export default function RaporPreviewModal({
     }
   }
 
+  // Simpan nilai yang diketik guru di live editor ke tabel `nilai`
+  // (kolom nilai_akhir). Tanpa ini, nilai hanya menempel di layar dan hilang
+  // saat modal ditutup. Upsert memakai kunci konflik yang sama dengan halaman
+  // nilai (siswa_id, mapel_id, semester, tahun_ajaran) — baris yang sudah ada
+  // diperbarui, bukan digandakan. Hanya nilai_akhir yang disimpan: predikat
+  // diturunkan otomatis dari nilai saat rapor dibangun lagi, dan teks capaian
+  // dibuat ulang oleh tombol AI dari nilai tersimpan. Kolom nilai_tugas /
+  // nilai_uts / nilai_uas yang sudah ada TIDAK diubah (upsert hanya menyentuh
+  // kolom yang dikirim).
+  const handleSimpanNilai = async () => {
+    if (!meta || !raporPreviewRef.current) return
+
+    const siswaId = meta.siswaId
+    const tahunAjaran = meta.tahunAjaran
+    if (!siswaId || !tahunAjaran || !selectedSemester) {
+      alert(
+        'Data siswa / semester / tahun ajaran tidak lengkap — tutup pratinjau ini lalu buka lagi dari tab Rapor.'
+      )
+      return
+    }
+
+    // Baca dulu angka yang sedang tampil di layar (helper PR #28 juga
+    // menghitung ulang predikat di layar).
+    const nilaiLayar = syncNilaiDanPredikatDariLayar()
+
+    // Satu baris per mapel akademik yang nilainya valid di layar.
+    const rowsToUpsert = (meta.mapelContexts || [])
+      .map((m) => {
+        const nilaiBaru =
+          nilaiLayar.get(String(m.id)) ?? nilaiLayar.get(m.nama)
+        if (nilaiBaru === undefined) return null
+        return {
+          siswa_id: siswaId,
+          ...(meta.kelasId ? { kelas_id: meta.kelasId } : {}),
+          mapel_id: m.id,
+          mata_pelajaran: m.nama,
+          nilai_akhir: nilaiBaru,
+          semester: selectedSemester,
+          tahun_ajaran: tahunAjaran,
+          jenjang: meta.unit,
+        }
+      })
+      .filter((r): r is NonNullable<typeof r> => r !== null)
+
+    if (rowsToUpsert.length === 0) {
+      alert('Tidak ada nilai valid di layar untuk disimpan. Isi dulu kolom Nilai di tabel rapor.')
+      return
+    }
+
+    setIsSavingNilai(true)
+    setSaveStatusMsg('Menyimpan nilai...')
+    try {
+      // Email guru pencatat (seperti halaman nilai) — bila sesi tidak
+      // terbaca, nilai tetap disimpan tanpa guru_email.
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      const guruEmail = user?.email?.trim().toLowerCase() || ''
+      const rows = guruEmail
+        ? rowsToUpsert.map((r) => ({ ...r, guru_email: guruEmail }))
+        : rowsToUpsert
+
+      const { error } = await supabase
+        .from('nilai')
+        .upsert(rows, { onConflict: 'siswa_id,mapel_id,semester,tahun_ajaran' })
+
+      if (error) throw error
+
+      setSaveStatusMsg(`✅ ${rows.length} nilai tersimpan!`)
+      setTimeout(() => setSaveStatusMsg(''), 4000)
+    } catch (err: any) {
+      console.error('Error menyimpan nilai rapor:', err)
+      alert(`Gagal menyimpan nilai: ${err.message || 'Terjadi kesalahan'}`)
+      setSaveStatusMsg('')
+    } finally {
+      setIsSavingNilai(false)
+    }
+  }
+
   const handlePrintClick = () => {
     // Hitung ulang predikat dari nilai yang tampil di layar sebelum mencetak.
     syncNilaiDanPredikatDariLayar()
@@ -197,6 +295,11 @@ export default function RaporPreviewModal({
                   {aiStatusMsg}
                 </span>
               )}
+              {saveStatusMsg && (
+                <span className="text-[11px] font-extrabold text-emerald-500">
+                  {saveStatusMsg}
+                </span>
+              )}
             </div>
             <p className="text-[11px] text-amber-500 font-bold mt-0.5">
               <Pencil className="w-3.5 h-3.5 inline-block align-middle" /> Klik langsung pada teks mana saja di dalam kertas rapor untuk mengedit manual,
@@ -217,6 +320,16 @@ export default function RaporPreviewModal({
                   ? 'AI Menyusun Capaian...'
                   : 'Isi Capaian Kompetensi AI'}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSimpanNilai}
+              disabled={isSavingNilai}
+              className="bg-teal-600 hover:bg-teal-700 disabled:bg-slate-500 text-white font-black px-3.5 py-1.5 rounded-xl text-xs transition shadow-xs flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+            >
+              <Save className="w-4 h-4" />
+              <span>{isSavingNilai ? 'Menyimpan...' : 'Simpan Nilai'}</span>
             </button>
 
             <button
