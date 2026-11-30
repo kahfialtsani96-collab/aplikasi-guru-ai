@@ -671,7 +671,7 @@ export default function LaporanPage() {
         setNuptkGuru(cleanNuptk)
         setJabatanGuru(cleanJabatan)
 
-        fetchMasterData(dataGuruLogin.id, isUserStrictOperator)
+        fetchMasterData(dataGuruLogin.id, isUserStrictOperator, cleanEmail)
       } else {
         const fallbackName = user.user_metadata?.full_name || cleanEmail.split('@')[0]
         setCurrentGuruId(null)
@@ -681,7 +681,7 @@ export default function LaporanPage() {
         setNamaGuru(fallbackName)
         setNuptkGuru('-')
         setJabatanGuru('Guru')
-        fetchMasterData(null, isOperator)
+        fetchMasterData(null, isOperator, cleanEmail)
       }
     }
 
@@ -689,7 +689,7 @@ export default function LaporanPage() {
   }, [isOperator])
 
   // AMBIL MASTER DATA MAPEL, KELAS (URUT 7-12), & SISWA (URUT A-Z)
-  async function fetchMasterData(guruId: number | null, isStrictOperator: boolean) {
+  async function fetchMasterData(guruId: number | null, isStrictOperator: boolean, emailLogin?: string | null) {
     try {
       if (!isStrictOperator && guruId) {
         const { data: listGuruMapel, error: errGuruMapel } = await supabase
@@ -766,14 +766,17 @@ export default function LaporanPage() {
         }
       }
 
-      // Kelas yang diajar guru login — dari tabel jadwal (guru_id → kelas_id).
+      // Kelas yang diajar guru login — dari tabel jadwal (guru_email → kelas_id).
       // Dipakai aturan akses rapor: guru boleh buka rapor kelas yang diajar.
+      // CATATAN: tabel jadwal TIDAK punya kolom guru_id — guru dicatat via guru_email
+      // (lihat app/jadwal/page.tsx & app/smk/jadwal/page.tsx), jadi filter pakai email
+      // (ilike, mengikuti pola useAuthRole & halaman jadwal).
       let kelasDiajar: number[] = []
-      if (!isStrictOperator && guruId) {
+      if (!isStrictOperator && guruId && emailLogin) {
         const { data: dataJadwalGuru } = await supabase
           .from('jadwal')
           .select('kelas_id')
-          .eq('guru_id', guruId)
+          .ilike('guru_email', emailLogin)
         if (dataJadwalGuru) {
           kelasDiajar = Array.from(
             new Set(
