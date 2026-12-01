@@ -688,6 +688,79 @@ function AiToolsPage() {
     if (kList.length > 0) setSaveTargetKelas(kList[0].nama_kelas)
   }
 
+  // Validasi kunci jawaban sebelum simpan ke bank_soal: sebaran huruf harus
+  // merata, jumlah kunci harus sama dengan jumlah soal, dan tidak boleh ada
+  // opsi ganda yang identik. Mengembalikan daftar masalah (kosong = lolos).
+  const validasiKunciSoal = (teks: string, jumlahSoal: number, adaKunci: boolean): string[] => {
+    const masalah: string[] = []
+    // Pisahkan bagian soal dan bagian kunci
+    const markerIdx = teks.indexOf('[[KUNCI_JAWABAN_START]]')
+    const headingMatch = teks.match(/### KUNCI JAWABAN/i)
+    let bagianSoal = teks
+    let bagianKunci = ''
+    if (markerIdx >= 0) {
+      bagianSoal = teks.slice(0, markerIdx)
+      bagianKunci = teks.slice(markerIdx)
+    } else if (headingMatch && headingMatch.index !== undefined) {
+      bagianSoal = teks.slice(0, headingMatch.index)
+      bagianKunci = teks.slice(headingMatch.index)
+    }
+    // Hitung soal dari bagian soal: baris yang diawali nomor "N. "
+    const jumlahSoalTerdeteksi = (bagianSoal.match(/^\d+\.\s/gm) || []).length
+    // Ekstrak kunci dari bagian kunci; nomor yang muncul lebih dari sekali -> pakai kemunculan TERAKHIR
+    const kunciMap = new Map<number, string>()
+    const kunciRegex = /(\d+)\.\s+\**([A-E])\**(?=[\s—–\-]|$)/g
+    let m: RegExpExecArray | null
+    while ((m = kunciRegex.exec(bagianKunci)) !== null) {
+      kunciMap.set(parseInt(m[1], 10), m[2])
+    }
+    const kunci = Array.from(kunciMap.values())
+    if (adaKunci && (!bagianKunci || kunci.length === 0)) {
+      masalah.push('Kunci jawaban tidak ditemukan pada naskah.')
+    }
+    // Jumlah kunci harus sama dengan jumlah soal terdeteksi; bila soal tidak
+    // terdeteksi, bandingkan dengan jumlah soal yang diminta di form.
+    const jumlahSoalBanding = jumlahSoalTerdeteksi > 0 ? jumlahSoalTerdeteksi : jumlahSoal
+    if (kunci.length > 0 && kunci.length !== jumlahSoalBanding) {
+      masalah.push(`Jumlah kunci (${kunci.length}) tidak sama dengan jumlah soal (${jumlahSoalBanding}).`)
+    }
+    // Sebaran huruf kunci: satu huruf > 50% dari total kunci
+    if (kunci.length > 0) {
+      const hitung: Record<string, number> = {}
+      for (const h of kunci) hitung[h] = (hitung[h] || 0) + 1
+      for (const [huruf, n] of Object.entries(hitung)) {
+        if (n / kunci.length > 0.5) {
+          const persen = Math.round((n / kunci.length) * 100)
+          masalah.push(`Huruf kunci ${huruf} muncul ${n}x dari ${kunci.length} soal (${persen}%) — sebaran kunci tidak seimbang, acak dulu posisi jawaban benar.`)
+        }
+      }
+    }
+    // Per soal: opsi identik dan jumlah opsi < 4
+    const blokSoal = bagianSoal.split(/^(?=\d+\.\s)/m).filter((b) => /^\d+\.\s/.test(b))
+    for (const blok of blokSoal) {
+      const noMatch = blok.match(/^(\d+)\.\s/)
+      if (!noMatch) continue
+      const no = parseInt(noMatch[1], 10)
+      const opsi: string[] = []
+      for (const baris of blok.split('\n')) {
+        const om = baris.match(/^([A-E])\.\s+(.+)$/)
+        if (om) opsi.push(om[2].trim().toLowerCase().replace(/\s+/g, ' '))
+      }
+      if (opsi.length > 0 && opsi.length < 4) {
+        masalah.push(`Soal no. ${no} hanya punya ${opsi.length} opsi.`)
+      }
+      const terlihat = new Set<string>()
+      for (const o of opsi) {
+        if (terlihat.has(o)) {
+          masalah.push(`Soal no. ${no} punya opsi jawaban yang identik.`)
+          break
+        }
+        terlihat.add(o)
+      }
+    }
+    return masalah
+  }
+
   const handleConfirmSaveBankSoal = async () => {
     const hasilSoal = editedPlainTextMap['soal'] || generatedResults['soal']
     if (!hasilSoal) return
@@ -717,6 +790,11 @@ function AiToolsPage() {
       const normalizedSoalText = hasilSoal
         .replace('[[KUNCI_JAWABAN_START]]', '\n\n---\n')
         .replace(/([^\n])\s+([A-E][\.\)]\s+)/g, '$1\n$2')
+      const masalahKunci = validasiKunciSoal(normalizedSoalText, parseInt(formData.soalJumlah) || 10, !!formData.soalKunci)
+      if (masalahKunci.length > 0) {
+        const lanjut = window.confirm(`⚠️ Ditemukan masalah pada kunci jawaban paket ini:\n\n- ${masalahKunci.join('\n- ')}\n\nPaket dengan kunci seperti ini berisiko salah saat dikoreksi. Simpan tetap?`)
+        if (!lanjut) return
+      }
       const payload: any = {
         nama_guru: finalNamaGuru,
         jenjang: saveTargetJenjang,

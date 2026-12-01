@@ -217,7 +217,7 @@ Instruksi Peracikan Master Prompt Soal (WAJIB):
    - Daftar indikator materi (3-5 butir) yang dapat dijadikan dasar pembuatan soal.
    - Sebaran level kognitif: LOTS (C1-C2), MOTS (C3-C4), HOTS (C5-C6) dalam persen.
    - Contoh konteks/stimulus relevan (kearifan lokal untuk SMP; studi kasus industri kreatif/DKV untuk SMK).
-3. Akhiri dengan blok "ATURAN FORMAT" berisi: penomoran soal dimulai dari "1." menaik, opsi jawaban A sampai ${opsiChat} (SMP: A-D; SMK: A-E), dan satu kunci jawaban per soal.
+3. Akhiri dengan blok "ATURAN FORMAT" berisi: penomoran soal dimulai dari "1." menaik, opsi jawaban A sampai ${opsiChat} (SMP: A-D; SMK: A-E), dan satu kunci jawaban per soal. Sebaran huruf kunci jawaban harus merata (tiap huruf kira-kira sama banyak; jangan selalu A atau selalu B).
 4. Gunakan Markdown rapi (bold, bullet) agar mudah disalin. Jangan membuat dokumen formal/tanda tangan.`
     } else if (activeTool === 'soal') {
       // =======================================================================
@@ -256,7 +256,13 @@ D. Pilihan jawaban keempat
    - Pastikan kebenaran ilmiah mutlak sesuai buku teks Kurikulum Merdeka Kemendikbudristek (contoh pada IPA: perbesaran mikroskop cahaya standar 40x hingga 1000x; mitokondria adalah tempat respirasi seluler/penghasil energi ATP pada sel hewan maupun tumbuhan; kloroplas adalah tempat fotosintesis; otot jantung/lurik memiliki istilah baku yang tepat).
    - Untuk level ${spesifikData?.soalLevel || 'MOTS (C2-C3)'}, gunakan stimulus singkat, ilustrasi kasus sehari-hari, atau perbandingan fungsi agar soal menguji pemahaman dan penerapan (bukan sekadar tebak definisi hafalan).
    ${isSmk ? '- Khusus SMK DKV: Gunakan studi kasus nyata (client brief, komposisi desain, manajemen warna RGB/CMYK, resolusi DPI/PPI, tipografi, atau alur produksi multimedia) serta tambahkan keterangan [Ilustrasi Visual: ...] bila diperlukan.' : ''}
-5. ATURAN KUNCI JAWABAN & PEMBAHASAN:
+5. ATURAN SEBARAN & VERIFIKASI KUNCI (WAJIB — kerjakan SEBELUM menulis daftar kunci):
+   a. ACAK posisi jawaban benar dan SEBAR MERATA ke semua huruf (SMP: A-D; SMK: A-E). Untuk 40 soal, tiap huruf kira-kira sama banyak (SMP A-D: 10x tiap huruf; SMK A-E: 8x tiap huruf); untuk 30 soal, 7-8x tiap huruf. DILARANG menaruh jawaban benar selalu di A, selalu di B, atau di satu huruf yang sama. Jangan ada huruf kunci yang sama 3 soal berturut-turut.
+   b. Hanya SATU opsi yang benar di tiap soal. Pengecoh harus jelas salah tetapi masuk akal dan homogen dengan jawaban benar. DILARANG ada dua opsi yang sama persis atau dua opsi yang sama-sama benar.
+   c. VERIFIKASI MANDIRI: sebelum menulis daftar kunci, baca ulang tiap soal dan pastikan huruf kunci menunjuk ke opsi yang benar secara materi. Pastikan jumlah kunci SAMA dengan jumlah soal. Bila ada soal yang jawaban benarnya tidak ada di opsi, perbaiki dulu soalnya — jangan memaksakan kunci.
+   d. Soal yang merujuk teks, bacaan, gambar, tabel, atau data WAJIB menyertakan teks/bacaan/gambar/tabel itu secara lengkap di dalam soal. DILARANG merujuk teks yang tidak disertakan di naskah.
+   e. DILARANG ada dua soal yang sama atau nyaris sama dalam satu paket. DILARANG menulis proses berpikir, coretan, atau catatan revisi (mis. "Wait...", "Let's adjust...", "Perlu dikoreksi...") di dalam naskah — keluarkan hanya naskah final yang bersih.
+6. ATURAN KUNCI JAWABAN & PEMBAHASAN:
    ${
      spesifikData?.soalKunci
        ? `- Setelah seluruh ${spesifikData?.soalJumlah || 10} soal selesai ditulis tuntas, tuliskan baris pemisah persis:
@@ -265,7 +271,7 @@ D. Pilihan jawaban keempat
 Lalu tuliskan daftar kunci jawaban bernomor (1. D — penjelasan singkat, 2. A — penjelasan singkat, dst.) hingga nomor terakhir.`
        : '- Jangan sertakan kunci jawaban.'
    }
-6. DILARANG membuat blok tanda tangan atau lembar pengesahan di akhir teks karena sistem menginjeksikannya secara otomatis.`
+7. DILARANG membuat blok tanda tangan atau lembar pengesahan di akhir teks karena sistem menginjeksikannya secara otomatis.`
     } else {
       systemPrompt = `Anda adalah Asisten Guru AI dan Pakar Pedagogi Kurikulum Merdeka (SMP Fase D & SMK Kejuruan Fase E/F) serta KBC Kemenag RI yang cerdas, terstruktur, mendalam, dan profesional.`
 
