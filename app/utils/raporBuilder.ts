@@ -168,6 +168,28 @@ function isMapelMatchSemester(semesterMapel: string | null | undefined, selected
   return raw === selectedSem.toLowerCase()
 }
 
+
+// Urutan resmi mapel rapor SMK (Ketua, 13 Des 2026):
+// PAI, PKN, B. Indonesia, MTK, Sejarah Indonesia, B. Inggris, Informatika,
+// Kewirausahaan, SBK, PJOK, DKV, lalu Qiro'ah & Pramuka (ekskul).
+function urutanRaporSmk(nama: string): number {
+  const n = nama.toUpperCase()
+  if (n.includes('AGAMA') || n === 'PAI') return 1
+  if (n.includes('PPKN') || n.includes('PKN') || n.includes('PANCASILA')) return 2
+  if (n.includes('BAHASA INDONESIA')) return 3
+  if (n.includes('MATEMATIKA')) return 4
+  if (n.includes('SEJARAH')) return 5
+  if (n.includes('BAHASA INGGRIS')) return 6
+  if (n.includes('INFORMATIKA')) return 7
+  if (n.includes('KEWIRAUSAHAAN')) return 8
+  if (n.includes('SENI') || n.includes('SBK')) return 9
+  if (n.includes('PJOK')) return 10
+  if (n.includes('DKV')) return 11
+  if (n.includes('QIRO')) return 12
+  if (n.includes('PRAMUKA')) return 13
+  return 999
+}
+
 export async function buildRaporDocument(params: BuildRaporParams): Promise<BuiltRaporResult> {
   const {
     supabase,
@@ -271,10 +293,15 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
     .map((m: any) => ({
       id: m.id,
       nama: String(m.nama_mapel).trim(),
-      kelompok: normalizeKelompokMapel(m.kelompok, unitSiswa),
+      kelompok: isSmk ? 'A. Mata Pelajaran' : normalizeKelompokMapel(m.kelompok, unitSiswa),
       urutan: m.urutan ?? 999,
     }))
     .sort((a, b) => {
+      if (isSmk) {
+        const ra = urutanRaporSmk(a.nama)
+        const rb = urutanRaporSmk(b.nama)
+        if (ra !== rb) return ra - rb
+      }
       if (a.kelompok !== b.kelompok) return a.kelompok.localeCompare(b.kelompok)
       if (a.urutan !== b.urutan) return a.urutan - b.urutan
       return a.nama.localeCompare(b.nama)
@@ -302,6 +329,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
       }
       return acc
     }, [])
+    .sort((a, b) => urutanRaporSmk(a.nama) - urutanRaporSmk(b.nama))
 
   // 2. Ambil nilai siswa pada semester & tahun ajaran terpilih
   const { data: nilaiSiswa } = await supabase
