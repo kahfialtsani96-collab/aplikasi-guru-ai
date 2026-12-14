@@ -101,11 +101,51 @@ export function getPredikatRapor(nilai: number, namaMapel: string) {
       deskripsi: `Menunjukkan penguasaan yang baik dalam memahami sebagian besar materi dan kompetensi dasar pada mata pelajaran ${namaMapel}.`,
     }
   }
-  return {
-    huruf: 'C',
-    keterangan: 'Cukup Baik',
-    deskripsi: `Menunjukkan penguasaan yang cukup baik dalam memahami kompetensi dasar esensial pada mata pelajaran ${namaMapel}.`,
+  if (nilai >= 75) {
+    return {
+      huruf: 'C',
+      keterangan: 'Cukup Baik',
+      deskripsi: `Menunjukkan penguasaan yang cukup baik dalam memahami kompetensi dasar esensial pada mata pelajaran ${namaMapel}, perlu peningkatan dalam penerapannya.`,
+    }
   }
+  return {
+    huruf: 'D',
+    keterangan: 'Perlu Bimbingan',
+    deskripsi: `Perlu bimbingan lebih lanjut dalam memahami kompetensi dasar esensial pada mata pelajaran ${namaMapel}.`,
+  }
+}
+
+// Template deskripsi tetap per mapel per rentang ABCD (Ketua, 14 Des 2026).
+// Menggantikan generate AI yang berubah-ubah, kalimat terpotong, dan
+// deskripsi tidak sesuai mapel (tes 3 putaran: 9/39 terpotong).
+type RentangDeskripsi = 'A' | 'B' | 'C' | 'D'
+const TEMPLATE_DESKRIPSI: { kata: string[]; teks: Record<RentangDeskripsi, string> }[] = [
+  { kata: ['AGAMA', 'PAI'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam memahami ajaran Islam, nilai-nilai moral, serta menerapkan akhlak mulia dalam kehidupan sehari-hari.', B: 'Menunjukkan penguasaan yang baik dalam memahami ajaran Islam dan nilai-nilai moral serta menerapkannya dalam kehidupan sehari-hari.', C: 'Menunjukkan penguasaan yang cukup baik dalam memahami ajaran Islam dan nilai-nilai moral, perlu peningkatan dalam menerapkannya secara konsisten.', D: 'Perlu bimbingan lebih lanjut dalam memahami ajaran Islam dan nilai-nilai moral serta menerapkannya dalam kehidupan sehari-hari.' } },
+  { kata: ['PPKN', 'PKN', 'PANCASILA'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam memahami Pancasila, hak dan kewajiban warga negara, serta demokrasi dalam kehidupan bermasyarakat.', B: 'Menunjukkan penguasaan yang baik dalam memahami Pancasila serta hak dan kewajiban warga negara dalam kehidupan bermasyarakat.', C: 'Menunjukkan penguasaan yang cukup baik dalam memahami Pancasila serta hak dan kewajiban warga negara, perlu peningkatan dalam menganalisis kasusnya.', D: 'Perlu bimbingan lebih lanjut dalam memahami Pancasila serta hak dan kewajiban warga negara.' } },
+  { kata: ['BAHASA INDONESIA'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam memahami teks bacaan, menulis teks dengan struktur yang tepat, serta berkomunikasi secara efektif.', B: 'Menunjukkan penguasaan yang baik dalam memahami teks bacaan dan menulis teks dengan struktur yang tepat.', C: 'Menunjukkan penguasaan yang cukup baik dalam memahami teks bacaan dan menulis teks, perlu peningkatan dalam ketepatan struktur dan kaidah bahasa.', D: 'Perlu bimbingan lebih lanjut dalam memahami teks bacaan dan menulis teks dengan struktur yang tepat.' } },
+  { kata: ['MATEMATIKA'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam konsep aljabar, fungsi, dan geometri serta menerapkannya dalam pemecahan masalah.', B: 'Menunjukkan penguasaan yang baik dalam konsep aljabar dan fungsi serta menerapkannya dalam pemecahan masalah.', C: 'Menunjukkan penguasaan yang cukup baik dalam konsep aljabar dan fungsi, perlu peningkatan dalam ketelitian pemecahan masalah.', D: 'Perlu bimbingan lebih lanjut dalam konsep aljabar dan fungsi serta penerapannya dalam pemecahan masalah.' } },
+  { kata: ['SEJARAH'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam memahami peristiwa sejarah, menganalisis sebab-akibat, serta mengaitkannya dengan kehidupan masa kini.', B: 'Menunjukkan penguasaan yang baik dalam memahami peristiwa sejarah dan menganalisis sebab-akibatnya.', C: 'Menunjukkan penguasaan yang cukup baik dalam memahami peristiwa sejarah, perlu peningkatan dalam menganalisis sebab-akibatnya.', D: 'Perlu bimbingan lebih lanjut dalam memahami peristiwa sejarah dan sebab-akibatnya.' } },
+  { kata: ['BAHASA INGGRIS'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam menyimak, berbicara, membaca, dan menulis bahasa Inggris dengan kosakata dan tata bahasa yang tepat.', B: 'Menunjukkan penguasaan yang baik dalam menyimak, berbicara, membaca, dan menulis bahasa Inggris.', C: 'Menunjukkan penguasaan yang cukup baik dalam menyimak, membaca, dan menulis bahasa Inggris, perlu peningkatan dalam berbicara dan penguasaan kosakata.', D: 'Perlu bimbingan lebih lanjut dalam menyimak, berbicara, membaca, dan menulis bahasa Inggris.' } },
+  { kata: ['INFORMATIKA'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam berpikir komputasional, merancang algoritma, dan memecahkan masalah dengan teknologi secara kreatif.', B: 'Menunjukkan penguasaan yang baik dalam berpikir komputasional dan merancang algoritma untuk memecahkan masalah.', C: 'Menunjukkan penguasaan yang cukup baik dalam berpikir komputasional dan algoritma dasar, perlu peningkatan dalam penerapannya memecahkan masalah.', D: 'Perlu bimbingan lebih lanjut dalam berpikir komputasional dan algoritma dasar.' } },
+  { kata: ['KEWIRAUSAHAAN'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam merencanakan, melaksanakan, dan mengevaluasi proyek kewirausahaan dengan ide yang inovatif.', B: 'Menunjukkan penguasaan yang baik dalam merencanakan dan melaksanakan proyek kewirausahaan.', C: 'Menunjukkan penguasaan yang cukup baik dalam merencanakan proyek kewirausahaan, perlu peningkatan dalam pelaksanaan dan evaluasinya.', D: 'Perlu bimbingan lebih lanjut dalam merencanakan dan melaksanakan proyek kewirausahaan.' } },
+  { kata: ['SENI', 'SBK'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam teknik seni, memahami nilai budaya, dan menciptakan karya kreatif yang estetis.', B: 'Menunjukkan penguasaan yang baik dalam teknik seni dan menciptakan karya kreatif yang mencerminkan nilai budaya.', C: 'Menunjukkan penguasaan yang cukup baik dalam teknik seni dan menciptakan karya kreatif, perlu peningkatan dalam kerapian dan estetika karya.', D: 'Perlu bimbingan lebih lanjut dalam teknik seni dan menciptakan karya kreatif.' } },
+  { kata: ['PJOK'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam keterampilan gerak, kebugaran jasmani, dan sikap sportivitas dalam kegiatan olahraga.', B: 'Menunjukkan penguasaan yang baik dalam keterampilan gerak dan kebugaran jasmani dalam kegiatan olahraga.', C: 'Menunjukkan penguasaan yang cukup baik dalam keterampilan gerak dan kebugaran jasmani, perlu peningkatan dalam teknik dan konsistensi latihan.', D: 'Perlu bimbingan lebih lanjut dalam keterampilan gerak dan kebugaran jasmani.' } },
+  { kata: ['DKV'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam prinsip desain visual, komposisi, dan teori warna serta menghasilkan karya grafis yang berkualitas.', B: 'Menunjukkan penguasaan yang baik dalam prinsip desain visual dan komposisi serta menghasilkan karya grafis yang estetis.', C: 'Menunjukkan penguasaan yang cukup baik dalam prinsip desain visual dan komposisi, perlu peningkatan dalam kerapian dan kualitas karya grafis.', D: 'Perlu bimbingan lebih lanjut dalam prinsip desain visual dan komposisi karya grafis.' } },
+  { kata: ['BAHASA LAMPUNG', 'AKSARA LAMPUNG'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam kosakata, tata bahasa, dan aksara Lampung serta berkomunikasi dalam konteks budaya.', B: 'Menunjukkan penguasaan yang baik dalam kosakata dan tata bahasa Lampung serta berkomunikasi secara lisan dan tulisan.', C: 'Menunjukkan penguasaan yang cukup baik dalam kosakata dan tata bahasa Lampung, perlu peningkatan dalam kelancaran berkomunikasi.', D: 'Perlu bimbingan lebih lanjut dalam kosakata, tata bahasa, dan aksara Lampung.' } },
+  { kata: ['IPA', 'ILMU PENGETAHUAN ALAM'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam konsep sains dan penyelidikan ilmiah serta menerapkannya dalam kehidupan sehari-hari.', B: 'Menunjukkan penguasaan yang baik dalam konsep sains dan penyelidikan ilmiah.', C: 'Menunjukkan penguasaan yang cukup baik dalam konsep sains dasar, perlu peningkatan dalam penyelidikan dan penerapannya.', D: 'Perlu bimbingan lebih lanjut dalam konsep sains dasar dan penyelidikan ilmiah.' } },
+  { kata: ['IPS', 'ILMU PENGETAHUAN SOSIAL'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam memahami kehidupan sosial, lingkungan, dan keberagaman masyarakat secara mendalam.', B: 'Menunjukkan penguasaan yang baik dalam memahami kehidupan sosial dan lingkungan masyarakat.', C: 'Menunjukkan penguasaan yang cukup baik dalam memahami kehidupan sosial dan lingkungan, perlu peningkatan dalam menganalisisnya.', D: 'Perlu bimbingan lebih lanjut dalam memahami kehidupan sosial dan lingkungan masyarakat.' } },
+  { kata: ['BAHASA ARAB'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam menyimak, berbicara, membaca, dan menulis bahasa Arab dengan tepat.', B: 'Menunjukkan penguasaan yang baik dalam menyimak, berbicara, membaca, dan menulis bahasa Arab.', C: 'Menunjukkan penguasaan yang cukup baik dalam menyimak, membaca, dan menulis bahasa Arab, perlu peningkatan dalam berbicara dan kosakata.', D: 'Perlu bimbingan lebih lanjut dalam menyimak, berbicara, membaca, dan menulis bahasa Arab.' } },
+  { kata: ['ANTI KORUPSI'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam memahami konsep korupsi serta menunjukkan sikap jujur dan berintegritas secara konsisten.', B: 'Menunjukkan penguasaan yang baik dalam memahami konsep korupsi dan menunjukkan sikap jujur serta berintegritas.', C: 'Menunjukkan penguasaan yang cukup baik dalam memahami konsep korupsi, perlu peningkatan dalam menerapkan tindakan pencegahannya.', D: 'Perlu bimbingan lebih lanjut dalam memahami konsep korupsi dan sikap antikorupsi.' } },
+  { kata: ['PERTANIAN'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam budidaya tanaman dan perawatan lingkungan pertanian secara terampil.', B: 'Menunjukkan penguasaan yang baik dalam budidaya tanaman dan perawatan lingkungan pertanian.', C: 'Menunjukkan penguasaan yang cukup baik dalam budidaya tanaman dasar, perlu peningkatan dalam perawatan dan ketelitiannya.', D: 'Perlu bimbingan lebih lanjut dalam budidaya tanaman dasar.' } },
+]
+
+export function getDeskripsiTetapRapor(namaMapel: string, nilai: number | null): string {
+  if (nilai === null || !Number.isFinite(nilai)) return 'Sedang dalam proses penilaian semester.'
+  const rentang: RentangDeskripsi = nilai >= 86 ? 'A' : nilai >= 79 ? 'B' : nilai >= 75 ? 'C' : 'D'
+  const n = namaMapel.toUpperCase()
+  const tpl = TEMPLATE_DESKRIPSI.find((t) => t.kata.some((k) => n.includes(k)))
+  if (tpl) return tpl.teks[rentang]
+  return getPredikatRapor(nilai, namaMapel).deskripsi
 }
 
 // Pengaman pemotong teks AI agar tetap ringkas dan rapi di tabel A4
@@ -185,8 +225,9 @@ function urutanRaporSmk(nama: string): number {
   if (n.includes('SENI') || n.includes('SBK')) return 9
   if (n.includes('PJOK')) return 10
   if (n.includes('DKV')) return 11
-  if (n.includes('QIRO')) return 12
-  if (n.includes('PRAMUKA')) return 13
+  if (n.includes('LAMPUNG')) return 12
+  if (n.includes('QIRO')) return 13
+  if (n.includes('PRAMUKA')) return 14
   return 999
 }
 
@@ -278,6 +319,8 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
     .filter((m: any) => {
       const nama = String(m.nama_mapel || '').trim()
       if (!nama || /qiro|pramuka|ekstra/i.test(nama)) return false
+      // Presentasi dihapus dari rapor SMK (Ketua, 14 Des 2026)
+      if (isSmk && /presentasi/i.test(nama)) return false
 
       const mJenjang = String(m.jenjang || 'SMP').trim().toUpperCase()
       if (!isSmk) {
@@ -462,9 +505,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
           aiDescriptions[String(mapel.id)] || aiDescriptions[mapel.nama] || ''
         const finalDeskripsi = aiTextRaw
           ? clampCapaianText(aiTextRaw, unitSiswa)
-          : predObj
-          ? predObj.deskripsi
-          : `Capaian kompetensi mata pelajaran ${mapel.nama} sedang dalam proses penilaian semester.`
+          : getDeskripsiTetapRapor(mapel.nama, hasNilai ? avgNum : null)
 
         const cellPadding = '5px 6px'
 
@@ -927,7 +968,10 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
 }
 
 // =========================================================================
-// GENERATOR CAPAIAN KOMPETENSI RAPOR OTOMATIS VIA AI
+// CAPAIAN KOMPETENSI RAPOR — TEMPLATE TETAP (bukan generate AI)
+// Hasil sama setiap kali dijalankan. Tes AI 3 putaran 14 Des 2026:
+// 9/39 kalimat terpotong, Bahasa Inggris soal evaluasi, PPKN
+// "peningkatan kewajiban". Guru tetap bisa mengedit manual sesudahnya.
 // =========================================================================
 export async function generateAiCapaianRapor(params: {
   namaSiswa: string
@@ -935,40 +979,10 @@ export async function generateAiCapaianRapor(params: {
   faseKelas: string
   mapelContexts: RaporMapelContextItem[]
 }): Promise<Record<string, string>> {
-  const { namaSiswa, unit, faseKelas, mapelContexts } = params
-
-  const daftarMapelPayload = mapelContexts.map((m) => ({
-    id: String(m.id),
-    namaMapel: m.nama,
-    nilaiAkhir: m.nilaiAkhir !== null ? m.nilaiAkhir : '-',
-    materiJurnal: m.materiJurnal || '',
-  }))
-
-  const response = await fetch('/api/gemini', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      activeTool: 'rapor-deskripsi',
-      jenjang: unit,
-      faseKelas,
-      spesifikData: {
-        namaSiswa,
-        daftarMapel: daftarMapelPayload,
-      },
-    }),
+  const { mapelContexts } = params
+  const descriptions: Record<string, string> = {}
+  mapelContexts.forEach((m) => {
+    descriptions[String(m.id)] = getDeskripsiTetapRapor(m.nama, m.nilaiAkhir)
   })
-
-  const data = await response.json()
-  if (!response.ok || data.error) {
-    throw new Error(data.error || 'Gagal menghasilkan capaian kompetensi AI')
-  }
-
-  const rawDescriptions: Record<string, string> = data.descriptions || {}
-  const clampedDescriptions: Record<string, string> = {}
-
-  Object.entries(rawDescriptions).forEach(([key, val]) => {
-    clampedDescriptions[key] = clampCapaianText(String(val || ''), unit)
-  })
-
-  return clampedDescriptions
+  return descriptions
 }
