@@ -226,7 +226,7 @@ function isMapelMatchSemester(semesterMapel: string | null | undefined, selected
 function namaResmiMapelRapor(nama: string): string {
   const n = nama.trim().toUpperCase()
   if (n === 'PAI') return 'PENDIDIKAN AGAMA ISLAM'
-  if (n === 'PPKN' || n === 'PKN') return 'PENDIDIKAN PANCASILA DAN KEWARGANEGARAAN'
+  if (n === 'PPKN' || n === 'PKN') return 'PENDIDIKAN PANCASILA'
   if (n === 'PJOK' || n === 'PJOK/EKS') return 'PENDIDIKAN JASMANI, OLAHRAGA, DAN KESEHATAN'
   if (n === 'DKV') return 'DESAIN KOMUNIKASI VISUAL'
   if (n === 'IPA') return 'ILMU PENGETAHUAN ALAM'
@@ -553,7 +553,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
             <td style="text-align: center; font-weight: bold; font-size: 10pt; padding: ${cellPadding};">
               ${hasNilai ? avgNum : '-'}
             </td>
-            <td style="text-align: center; font-weight: bold; padding: ${cellPadding};">
+            <td style="text-align: center; font-weight: bold; white-space: nowrap; font-size: 8.8pt; padding: ${cellPadding};">
               ${predObj ? `${predObj.huruf} (${predObj.keterangan})` : '-'}
             </td>
             <td data-mapel-desc-id="${mapel.id}" data-mapel-desc-name="${mapel.nama}" style="font-size: 8.6pt; text-align: justify; padding: ${cellPadding};">
@@ -833,13 +833,13 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
             <tr>
               <td style="text-align: center;">1</td>
               <td><b>Qiro&apos;ah &amp; Tahsin Al-Qur&apos;an</b></td>
-              <td data-ekskul-predikat="QIRO'AH PEMBIASAAN" style="text-align: center; font-weight: bold;">${predikatQiroah ? `${predikatQiroah.huruf} (${predikatQiroah.keterangan})` : '-'}</td>
+              <td data-ekskul-predikat="QIRO'AH PEMBIASAAN" style="text-align: center; font-weight: bold; white-space: nowrap;">${predikatQiroah ? `${predikatQiroah.huruf} (${predikatQiroah.keterangan})` : '-'}</td>
               <td data-ekskul-desc="QIRO'AH PEMBIASAAN" style="font-size: 8.8pt;">${predikatQiroah ? getDeskripsiEkskulByPredikat("QIRO'AH", predikatQiroah.huruf) : 'Belum ada penilaian Qiro&apos;ah &amp; Tahsin Al-Qur&apos;an pada semester ini.'}</td>
             </tr>
             <tr>
               <td style="text-align: center;">2</td>
               <td><b>Shalat Berjamaah &amp; Adab Islami</b></td>
-              <td data-ekskul-predikat="SHALAT BERJAMAAH &amp; ADAB ISLAMI" style="text-align: center; font-weight: bold;">${predikatShalat.huruf} (${predikatShalat.keterangan})</td>
+              <td data-ekskul-predikat="SHALAT BERJAMAAH &amp; ADAB ISLAMI" style="text-align: center; font-weight: bold; white-space: nowrap;">${predikatShalat.huruf} (${predikatShalat.keterangan})</td>
               <td data-ekskul-desc="SHALAT BERJAMAAH &amp; ADAB ISLAMI" style="font-size: 8.8pt;">${getDeskripsiEkskulByPredikat('SHALAT BERJAMAAH & ADAB ISLAMI', predikatShalat.huruf)}</td>
             </tr>
           </tbody>
@@ -899,7 +899,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
                       <tr>
                         <td style="text-align: center;">${idx + 1}</td>
                         <td><b>${m.nama}</b></td>
-                        <td data-ekskul-predikat="${m.nama}" style="text-align: center; font-weight: bold;">${predObj ? `${predObj.huruf} (${predObj.keterangan})` : '-'}</td>
+                        <td data-ekskul-predikat="${m.nama}" style="text-align: center; font-weight: bold; white-space: nowrap;">${predObj ? `${predObj.huruf} (${predObj.keterangan})` : '-'}</td>
                         <td data-ekskul-desc="${m.nama}" style="font-size: 8.8pt;">${predObj ? getDeskripsiTetapRapor(m.nama, avg) : 'Belum dinilai pada semester ini.'}</td>
                       </tr>
                     `
