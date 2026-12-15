@@ -326,11 +326,9 @@ export default function RaporPreviewModal({
       if (error) throw error
 
       setSaveStatusMsg(`✅ ${rows.length} nilai tersimpan!`)
-      setTimeout(() => setSaveStatusMsg(''), 4000)
     } catch (err: any) {
       console.error('Error menyimpan nilai rapor:', err)
-      alert(`Gagal menyimpan nilai: ${err.message || 'Terjadi kesalahan'}`)
-      setSaveStatusMsg('')
+      setSaveStatusMsg(`❌ Gagal menyimpan nilai: ${err.message || 'Terjadi kesalahan'}`)
     } finally {
       setIsSavingNilai(false)
     }
