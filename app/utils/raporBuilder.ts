@@ -220,6 +220,7 @@ function namaResmiMapelRapor(nama: string): string {
   if (n === 'IPA') return 'ILMU PENGETAHUAN ALAM'
   if (n === 'IPS') return 'ILMU PENGETAHUAN SOSIAL'
   if (n === 'SBK') return 'SENI BUDAYA DAN KETERAMPILAN'
+  if (n === 'SEJARAH') return 'SEJARAH INDONESIA'
   return nama.trim()
 }
 
