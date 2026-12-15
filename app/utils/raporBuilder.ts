@@ -607,7 +607,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
           <p style="margin: 3px 0 0 0; font-size: 9.5pt;">Alamat: Jl. PPTQ Muna Mustofa Kecamatan Gisting Kabupaten Tanggamus 35376</p>
         </div>
         <div style="flex: 0 0 auto;">
-          <div style="width: 82px; height: 104px; overflow: hidden;"><img src="${originUrl}/kop-surat.png" alt="Logo Tanggamus Lampung" style="width: 535px; height: auto; max-width: none; margin-left: -448px; margin-top: -5px; display: block;" onerror="this.style.display='none';" /></div>
+          <img src="${originUrl}/logo-provinsi-lampung-smk.png" alt="Logo Provinsi Lampung" style="width: 70px; height: 104px; object-fit: contain; display: block;" onerror="this.style.display='none';" />
         </div>
       </div>
     `
