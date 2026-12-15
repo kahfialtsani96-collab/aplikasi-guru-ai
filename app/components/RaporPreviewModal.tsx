@@ -271,7 +271,7 @@ export default function RaporPreviewModal({
         data: { user },
       } = await supabase.auth.getUser()
       const guruEmail = user?.email?.trim().toLowerCase() || ''
-      const ekskulRows: typeof rowsToUpsert = []
+      const ekskulRows: any[] = []
       for (const [nama, nilaiAkhir] of predikatEkskul.entries()) {
         let ctx = (meta.ekskulContexts || []).find(
           (m) => m.nama.trim().toUpperCase() === nama.toUpperCase()
