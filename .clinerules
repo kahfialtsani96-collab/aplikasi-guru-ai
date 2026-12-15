@@ -1,4 +1,4 @@
-# APLIKASI GURU AI — Panduan & Peta Arsitektur Proyek
+# APLIKASI GURU AI â€” Panduan & Peta Arsitektur Proyek
 
 Dokumen ini adalah referensi utama untuk memahami proyek **Next.js** ini agar setiap pekerjaan (fix bug, tambah fitur, refactor, dll.) selalu memakai pola, file, dan alur data yang benar. Baca dokumen ini sebelum mengubah kode apa pun.
 
@@ -6,23 +6,23 @@ Dokumen ini adalah referensi utama untuk memahami proyek **Next.js** ini agar se
 
 ## 1. Ringkasan Proyek
 
-- **Nama aplikasi:** Aplikasi Guru AI — Sistem Informasi Administrasi Guru **SMP & SMK Muna Mustofa**.
-- **Framework:** Next.js **16.4.2** (App Router) — **wajib** membaca catatan versioning di `AGENTS.md` (Next.js versi ini punya breaking change vs versi yang umum dikenal).
+- **Nama aplikasi:** Aplikasi Guru AI â€” Sistem Informasi Administrasi Guru **SMP & SMK Muna Mustofa**.
+- **Framework:** Next.js **16.4.2** (App Router) â€” **wajib** membaca catatan versioning di `AGENTS.md` (Next.js versi ini punya breaking change vs versi yang umum dikenal).
 - **Bahasa:** TypeScript (strict mode), React 19, `'use client'` di hampir semua halaman (mayoritas logika berjalan di sisi browser).
 - **Styling:** Tailwind CSS v4 (melalui `@tailwindcss/turbopack` di `next.config.ts`) + klas `dark` di `<html>`.
-- **Animasi/UI:** `framer-motion`, `lucide-react`, CSS custom (pixel art, view transitions, dll).
-- **Database:** Supabase (PostgreSQL) — client `@supabase/supabase-js`.
+- **Animasi/UI:** `framer-motion`, `lucide-react`, `animejs`, `@react-spring/web`, CSS custom (pixel art, view transitions, dll).
+- **Database:** Supabase (PostgreSQL) â€” client `@supabase/supabase-js`.
 - **AI / Generator dokumen:** Inception Labs **Mercury** API (melalui route `/api/gemini`) untuk membuat RPP/ATP/modul/soal, dll.
 - **Markdown:** `react-markdown` + `remark-gfm` + `rehype-raw` (dipakai di halaman AI untuk mem-print hasil generasi).
 
 ### Script (package.json)
-- `npm run dev` → `next dev`
-- `npm run build` → `next build`
-- `npm run start` → `next start`
-- `npm run lint` → `eslint`
+- `npm run dev` â†’ `next dev`
+- `npm run build` â†’ `next build`
+- `npm run start` â†’ `next start`
+- `npm run lint` â†’ `eslint`
 
 ### Alias impor
-- `@/*` → root proyek (mis. `@/hooks/useAuthRole`, `@/lib/supabase`, `@/app/components/...`).
+- `@/*` â†’ root proyek (mis. `@/hooks/useAuthRole`, `@/lib/supabase`, `@/app/components/...`).
 - Jalur relatif antar-file dalam `app/` juga banyak digunakan.
 
 ---
@@ -31,37 +31,37 @@ Dokumen ini adalah referensi utama untuk memahami proyek **Next.js** ini agar se
 
 ```
 aplikasi-guru-ai/
-├── .clinerules              ← file ini
-├── .env.local               ← kredensial lokal (Supabase + Mercury), TIDAK di-commit
-├── AGENTS.md                ← aturan agent Next.js (jangan edit blok generated-nya)
-├── next.config.ts           ← config Next.js (turbopack + tailwind css rule, cacheComponents)
-├── tsconfig.json            ← alias @/* → root, strict mode
-├── package.json
-├── lib/
-│   └── supabase.ts          ← ekspor client Supabase terpusat (dipakai sebagian halaman)
-├── hooks/
-│   └── useAuthRole.ts       ← hook deteksi role pengguna (operator/guru/wali kelas)
-└── app/
-    ├── layout.tsx           ← Root layout (dark theme, InactivityHandler)
-    ├── page.tsx             ← Dashboard SMP (halaman utama)
-    ├── globals.css
-    ├── favicon.ico
-    ├── login/page.tsx       ← Halaman login
-    ├── honorarium/page.tsx  ← Manajemen honorarium guru & staf (lihat docs/schema-honorarium.sql)
-    ├── components/          ← Komponen bersama
-    │   ├── Navbar.tsx
-    │   ├── InactivityHandler.tsx
-    │   ├── KineticMorphLoader.tsx
-    │   ├── PixelBatSwitcher.tsx
-    │   └── RaporPreviewModal.tsx
-    ├── utils/
-    │   └── raporBuilder.ts  ← Logika penyusunan dokumen rapor (HTML)
-    ├── api/
-    │   └── gemini/route.ts  ← Route API (server) pemanggil Mercury AI
-    ├── [halaman SMP]/page.tsx
-    └── smk/
-        ├── page.tsx         ← Dashboard SMK
-        └── [halaman SMK]/page.tsx
+â”œâ”€â”€ .clinerules              â† file ini
+â”œâ”€â”€ .env.local               â† kredensial lokal (Supabase + Mercury), TIDAK di-commit
+â”œâ”€â”€ AGENTS.md                â† aturan agent Next.js (jangan edit blok generated-nya)
+â”œâ”€â”€ next.config.ts           â† config Next.js (turbopack + tailwind css rule, cacheComponents)
+â”œâ”€â”€ tsconfig.json            â† alias @/* â†’ root, strict mode
+â”œâ”€â”€ package.json
+â”œâ”€â”€ lib/
+â”‚   â””â”€â”€ supabase.ts          â† ekspor client Supabase terpusat (dipakai sebagian halaman)
+â”œâ”€â”€ hooks/
+â”‚   â””â”€â”€ useAuthRole.ts       â† hook deteksi role pengguna (operator/guru/wali kelas)
+â””â”€â”€ app/
+    â”œâ”€â”€ layout.tsx           â† Root layout (dark theme, InactivityHandler)
+    â”œâ”€â”€ page.tsx             â† Dashboard SMP (halaman utama)
+    â”œâ”€â”€ globals.css
+    â”œâ”€â”€ favicon.ico
+    â”œâ”€â”€ login/page.tsx       â† Halaman login
+    â”œâ”€â”€ honorarium/page.tsx  â† Manajemen honorarium guru & staf (lihat docs/schema-honorarium.sql)
+    â”œâ”€â”€ components/          â† Komponen bersama
+    â”‚   â”œâ”€â”€ Navbar.tsx
+    â”‚   â”œâ”€â”€ InactivityHandler.tsx
+    â”‚   â”œâ”€â”€ KineticMorphLoader.tsx
+    â”‚   â”œâ”€â”€ PixelBatSwitcher.tsx
+    â”‚   â””â”€â”€ RaporPreviewModal.tsx
+    â”œâ”€â”€ utils/
+    â”‚   â””â”€â”€ raporBuilder.ts  â† Logika penyusunan dokumen rapor (HTML)
+    â”œâ”€â”€ api/
+    â”‚   â””â”€â”€ gemini/route.ts  â† Route API (server) pemanggil Mercury AI
+    â”œâ”€â”€ [halaman SMP]/page.tsx
+    â””â”€â”€ smk/
+        â”œâ”€â”€ page.tsx         â† Dashboard SMK
+        â””â”€â”€ [halaman SMK]/page.tsx
 ```
 
 > Catatan: Halaman-halaman dikelompokkan di bawah `app/` sesuai path URL. Halaman SMP berada langsung di `app/<fitur>/page.tsx`; halaman SMK berada di `app/smk/<fitur>/page.tsx`.
@@ -73,7 +73,7 @@ aplikasi-guru-ai/
 ### Portal SMP (root)
 | Path | File | Fungsi utama |
 |------|------|--------------|
-| `/` | `app/page.tsx` | Dashboard SMP: ringkasan statistik (total siswa, kelas, guru, persentase hadir), kartu menu fitur, toggle dark mode, integrasi `useAuthRole` & `PixelBatSwitcher`. |
+| `/` | `app/page.tsx` | Dashboard SMP: ringkasan statistik (total siswa, kelas, guru, persentase hadir), kartu menu fitur, toggle dark mode, integrasi `useAuthRole`, `PixelBatSwitcher`, & notifikasi honor `HonorNotification` (kotak lonceng muncul tgl 27+, hilang saat lunas). |
 | `/login` | `app/login/page.tsx` | Authentication via Supabase Auth (email+password), animasi `KineticMorphLoader`, redirect sesuai sesi. |
 | `/absensi` | `app/absensi/page.tsx` | Presensi harian: input manual + scan QR (`html5-qrcode`), ambil data dari `master_jam`, `jadwal`, `kelas`, `mapel`, `siswa`, `absensi`. |
 | `/jadwal` | `app/jadwal/page.tsx` | Kelola jadwal pelajaran (CRUD) memakai `jadwal`, `kelas`, `mapel`, `guru`. |
@@ -86,60 +86,62 @@ aplikasi-guru-ai/
 | `/guru` | `app/guru/page.tsx` | Master data guru + pembuatan akun login (CRUD) memakai `guru`. Khusus operator. |
 | `/kartu` | `app/kartu/page.tsx` | Cetak kartu (pelajar/ujian/guru) memakai `siswa`, `guru`. |
 | `/administrasi` | `app/administrasi/page.tsx` | Surat administrasi (CRUD, kode surat, cetak/unduh) memakai `surat_administrasi`. |
-| `/honorarium` | `app/honorarium/page.tsx` | Manajemen honorarium guru & staf: pengaturan tarif, potongan dinamis, penerima, tugas tambahan, rekap/gaji per periode, riwayat, dan audit log. Cetak daftar honorarium & slip tanda terima (F4/A4) dengan TTD dinamis dari `guru.jabatan`. Memakai `honorarium_pengaturan`, `honorarium_potongan`, `honorarium_penerima`, `honorarium_tugas_tambahan`, `honorarium_rekap`, `honorarium_audit_log`. Skema: `docs/schema-honorarium.sql`. |
+| `/honorarium` | `app/honorarium/page.tsx` | Manajemen honorarium guru & staf: pengaturan tarif, potongan dinamis, penerima, tugas tambahan, piket per hari hadir, rekap/gaji per periode, riwayat, dan audit log (khusus Pengurus Utama). Memakai grid **Kartu Bulanan** (`components/HonorBulanCards.tsx`, menggantikan dropdown bulan) dengan alur status persetujuan `DRAFT` ('Menunggu Validasi') â†’ disahkan Kepala Sekolah â†’ disahkan Yayasan â†’ `PAID` ('Sudah Terbit'). Notifikasi honor muncul di dashboard (`components/HonorNotification.tsx`). Cetak daftar honorarium & slip tanda terima (F4/A4) dengan TTD dinamis dari `guru.jabatan`. Memakai `honorarium_pengaturan`, `honorarium_potongan`, `honorarium_penerima`, `honorarium_tugas_tambahan`, `honorarium_rekap`, `honorarium_audit_log`. Skema: `docs/schema-honorarium.sql`. |
 | `/laporan` | `app/laporan/page.tsx` | Laporan rapor: bangun dokumen rapor via `utils/raporBuilder.ts`, pratinjau via `components/RaporPreviewModal.tsx`; membaca `nilai`, `jurnal_agenda`, `siswa`, `kelas`, `mapel`, `guru`. |
 | `/ai` | `app/ai/page.tsx` | Pusat **Tool AI** (generator dokumen): KBC, Perangkat Ajar, Modul Ajar, Kokurikuler, Chatbot, LKPD, Soal, Multi-tool. Kirim ke `/api/gemini`, render hasil Markdown. |
 | `/cek-struktur` | `app/cek-struktur/page.tsx` | Utilitas diagnostik: memeriksa skema/kolom semua tabel Supabase (daftar `ALL_TABLES`). |
-| `/desain-lab` | `app/desain-lab/page.tsx` | **Eksperimen desain** bertema Apple (dari `DESIGN.md`): "Desain Lab" dengan data dummy, **bukan fitur produksi**. Tidak terhubung ke `Navbar` — hanya dapat diakses lewat URL `/desain-lab`. |
+| `/desain-lab` | `app/desain-lab/page.tsx` | **Eksperimen desain** bertema Apple (dari `DESIGN.md`): "Desain Lab" dengan data dummy, **bukan fitur produksi**. Tidak terhubung ke `Navbar` â€” hanya dapat diakses lewat URL `/desain-lab`. |
 
 ### Portal SMK (`/smk`)
 | Path | File | Fungsi utama |
 |------|------|--------------|
-| `/smk` | `app/smk/page.tsx` | Dashboard SMK (DKV): lampu studio, link fitur, memakai `@/lib/supabase`. |
+| `/smk` | `app/smk/page.tsx` | Dashboard SMK (DKV): lampu studio, link fitur, notifikasi honor `HonorNotification`, memakai `@/lib/supabase`. |
 | `/smk/master` | `app/smk/master/page.tsx` | Master data SMK dengan tab: kelas, siswa, mapel, guru (CRUD). Khusus operator. |
 | `/smk/jadwal` | `app/smk/jadwal/page.tsx` | Kelola jadwal SMK (CRUD). |
 | `/smk/absensi` | `app/smk/absensi/page.tsx` | Presensi SMK (manual + scan QR). |
 | `/smk/nilai` | `app/smk/nilai/page.tsx` | Kelola nilai siswa SMK (CRUD). |
 | `/smk/jurnal` | `app/smk/jurnal/page.tsx` | Jurnal agenda SMK. |
-| `/smk/kartu` | `app/smk/kartu/page.tsx` | Wrapper tipis (7 baris) yang merender komponen bersama `CetakKartu` (`app/components/KartuCetak.tsx`) dengan `jenjang="SMK"` — komponen yang sama dengan `/kartu` SMP. |
+| `/smk/kartu` | `app/smk/kartu/page.tsx` | Wrapper tipis (7 baris) yang merender komponen bersama `CetakKartu` (`app/components/KartuCetak.tsx`) dengan `jenjang="SMK"` â€” komponen yang sama dengan `/kartu` SMP. |
 
-> **Total: 25 halaman — 18 SMP + 7 SMK.**
+> **Total: 25 halaman â€” 18 SMP + 7 SMK.**
 >
-> Catatan Bimbingan SMK: `/smk/bimbingan` **tidak ada** sebagai halaman terpisah. Fitur "Bimbingan Wali" untuk SMK dijalankan oleh halaman `/bimbingan` yang sama dengan SMP (sudah menangani data SMP & SMK via filter `jenjang`). Mencatat: di kode saat ini tile menu dashboard SMK (`app/smk/page.tsx`) masih menunjuk ke `/smk/bimbingan` (route yang belum ada) — sebaiknya diarahkan ke `/bimbingan`.
+> Catatan Bimbingan SMK: `/smk/bimbingan` **tidak ada** sebagai halaman terpisah. Fitur "Bimbingan Wali" untuk SMK dijalankan oleh halaman `/bimbingan` yang sama dengan SMP (sudah menangani data SMP & SMK via filter `jenjang`). Mencatat: di kode saat ini tile menu dashboard SMK (`app/smk/page.tsx`) masih menunjuk ke `/smk/bimbingan` (route yang belum ada) â€” sebaiknya diarahkan ke `/bimbingan`.
 >
-> Catatan: Router AI di `Navbar.tsx` menunjuk ke route seperti `/ai/kbc`, `/ai/perangkat`, `/ai/deep-learning`, dst. — semuanya **ditangani oleh satu halaman** `app/ai/page.tsx` (state `activeTool`/`tool` menentukan mode), bukan folder terpisah. Jangan menambahkan folder baru kecuali memang dibutuhkan.
+> Catatan: Router AI di `Navbar.tsx` menunjuk ke route seperti `/ai/kbc`, `/ai/perangkat`, `/ai/deep-learning`, dst. â€” semuanya **ditangani oleh satu halaman** `app/ai/page.tsx` (state `activeTool`/`tool` menentukan mode), bukan folder terpisah. Jangan menambahkan folder baru kecuali memang dibutuhkan.
 
 ---
 
 ## 4. Fungsi Tiap File Penting
 
 ### Konfigurasi & Infrastruktur
-- **`next.config.ts`** — mengaktifkan `experimental.agentFeedback`, `cacheComponents`, `partialPrefetching`, dan mendaftarkan rule Tailwind v4 (`.css` → `@tailwindcss/turbopack`). Jangan ubah tanpa perlu.
-- **`lib/supabase.ts`** — ekspor `supabase` client (createClient) menggunakan env `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Dipakai oleh halaman yang impor dari `@/lib/supabase` (mis. dashboard & jadwal & master SMK).
-- **`hooks/useAuthRole.ts`** — hook utama kontrol akses. Mengembalikan `{ role, isOperator, isWaliKelas, canAccessBimbingan, loading }`. Logika: ambil user dari `supabase.auth.getUser()`, cocokkan email dengan tabel `guru` (`.ilike`), tentukan role `'operator' | 'guru'`, cek wali kelas via `kelas.wali_kelas_id`. Dipakai hampir di semua halaman untuk guard `router.push('/')` jika bukan operator, dst.
-- **`app/layout.tsx`** — root layout: set `<html lang="id" className="dark">`, load font Inter, render `<InactivityHandler />`, dan `{children}`. Metadata judul "APLIKASI GURU AI | SMP Muna Mustofa".
+- **`next.config.ts`** â€” mengaktifkan `experimental.agentFeedback`, `cacheComponents`, `partialPrefetching`, dan mendaftarkan rule Tailwind v4 (`.css` â†’ `@tailwindcss/turbopack`). Jangan ubah tanpa perlu.
+- **`lib/supabase.ts`** â€” ekspor `supabase` client (createClient) menggunakan env `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Dipakai oleh halaman yang impor dari `@/lib/supabase` (mis. dashboard & jadwal & master SMK).
+- **`hooks/useAuthRole.ts`** â€” hook utama kontrol akses. Mengembalikan `{ role, isOperator, isWaliKelas, canAccessBimbingan, loading }`. Logika: ambil user dari `supabase.auth.getUser()`, cocokkan email dengan tabel `guru` (`.ilike`), tentukan role `'operator' | 'guru'`, cek wali kelas via `kelas.wali_kelas_id`. Dipakai hampir di semua halaman untuk guard `router.push('/')` jika bukan operator, dst.
+- **`app/layout.tsx`** â€” root layout: set `<html lang="id" className="dark">`, load font Inter, render `<InactivityHandler />`, dan `{children}`. Metadata judul "APLIKASI GURU AI | SMP Muna Mustofa".
 
 ### Komponen (`app/components/`)
-- **`Navbar.tsx`** — navigasi bawah (bottom dock) + tombol logout + modal pemilih tool AI (daftar `aiToolsList` → `router.push`). Memakai `useAuthRole`.
-- **`InactivityHandler.tsx`** — auto-logout setelah 1 jam tanpa aktivitas (mousemove/mousedown/keydown/scroll/touchstart) → `supabase.auth.signOut()` → hard redirect `/login`. Mengingat `theme` di localStorage.
-- **`KineticMorphLoader.tsx`** — layar loader animasi (progress 1–100% dengan fase bentuk) yang dipakai saat login/pindah halaman utama.
-- **`PixelBatSwitcher.tsx`** — tombol berpindah antara portal SMP ↔ SMK (animasi "kelelawar" + overlay sinematik). Menentukan target route berdasar `pathname.startsWith('/smk')`.
-- **`RaporPreviewModal.tsx`** — modal pratinjau & cetak/unduh rapor; memicu generasi deskripsi AI per mapel via `generateAiCapaianRapor` dari `utils/raporBuilder`.
+- **`Navbar.tsx`** â€” navigasi bawah (bottom dock) + tombol logout + modal pemilih tool AI (daftar `aiToolsList` â†’ `router.push`). Memakai `useAuthRole`.
+- **`InactivityHandler.tsx`** â€” auto-logout setelah 1 jam tanpa aktivitas (mousemove/mousedown/keydown/scroll/touchstart) â†’ `supabase.auth.signOut()` â†’ hard redirect `/login`. Mengingat `theme` di localStorage.
+- **`KineticMorphLoader.tsx`** â€” layar loader animasi (progress 1â€“100% dengan fase bentuk) yang dipakai saat login/pindah halaman utama.
+- **`PixelBatSwitcher.tsx`** â€” tombol berpindah antara portal SMP â†” SMK (animasi "kelelawar" + overlay sinematik). Menentukan target route berdasar `pathname.startsWith('/smk')`.
+- **`RaporPreviewModal.tsx`** â€” modal pratinjau & cetak/unduh rapor; memicu generasi deskripsi AI per mapel via `generateAiCapaianRapor` dari `utils/raporBuilder`.
+- **`HonorBulanCards.tsx`** â€” grid "Kartu Bulanan Honorarium" (12 bulan/tahun, pilih tahun & bulan); status kartu `PAID`/'Sudah Terbit', `DRAFT`/'Menunggu Validasi' (berdenyut), `DISAHKAN YAYASAN`, `DISAHKAN KEPSEK`, `BELUM DIHITUNG`. Animasi `animejs` (stagger) + `@react-spring/web`. Dipakai di halaman Honorarium.
+- **`HonorNotification.tsx`** â€” kotak lonceng notifikasi honor di atas `PixelBatSwitcher`: muncul tanggal 27 ke atas, hanya bila ada honor guru yang login belum dibayar (bulan berjalan & rapel), hilang saat lunas. Dirender di dashboard SMP (`app/page.tsx`) & SMK (`app/smk/page.tsx`). Memakai `@/lib/supabase`.
 
 ### Logika / Utilitas
-- **`app/utils/raporBuilder.ts`** — pembangun dokumen rapor: interface tipe (RaporKelasItem, RaporSiswaItem, RaporGuruInfo, RaporMapelContextItem), fungsi `buildRaporDocument`, `detectUnitByKelas`, `getKelasGradeWeight`, `generateAiCapaianRapor`. Membaca data dari Supabase (nilai, jurnal, siswa, kelas, mapel, guru).
+- **`app/utils/raporBuilder.ts`** â€” pembangun dokumen rapor: interface tipe (RaporKelasItem, RaporSiswaItem, RaporGuruInfo, RaporMapelContextItem), fungsi `buildRaporDocument`, `detectUnitByKelas`, `getKelasGradeWeight`, `generateAiCapaianRapor`. Membaca data dari Supabase (nilai, jurnal, siswa, kelas, mapel, guru).
 
 ### API Route (server)
-- **`app/api/gemini/route.ts`** — satu-satunya route API. `POST` menerima payload tool AI, lalu memanggil **Inception Labs Mercury** (`https://api.inceptionlabs.ai/v1/chat/completions`, model `mercury-2` → fallback `mercury-coder-small`) dengan `MERCURY_API_KEY`. Menyusun prompt system/user sesuai tool (KBC, perangkat, chatbot, lkpd, soal, multi, dll.), menambahkan blok Lembar Pengesahan HTML, dan mengembalikan `{ result }`. Temperature lebih rendah (0.35) untuk tool `soal`. Error jika API key tidak ada.
+- **`app/api/gemini/route.ts`** â€” satu-satunya route API. `POST` menerima payload tool AI, lalu memanggil **Inception Labs Mercury** (`https://api.inceptionlabs.ai/v1/chat/completions`, model `mercury-2` â†’ fallback `mercury-coder-small`) dengan `MERCURY_API_KEY`. Menyusun prompt system/user sesuai tool (KBC, perangkat, chatbot, lkpd, soal, multi, dll.), menambahkan blok Lembar Pengesahan HTML, dan mengembalikan `{ result }`. Temperature lebih rendah (0.35) untuk tool `soal`. Error jika API key tidak ada.
 
 ---
 
 ## 5. Koneksi Database (Supabase)
 
 ### Env vars (dari `.env.local`)
-- `NEXT_PUBLIC_SUPABASE_URL` — URL proyek (domain `...supabase.co`).
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — anon/publishable key.
-- `MERCURY_API_KEY` — secret key Inception Labs Mercury (hanya dipakai di sisi server `/api/gemini`).
+- `NEXT_PUBLIC_SUPABASE_URL` â€” URL proyek (domain `...supabase.co`).
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` â€” anon/publishable key.
+- `MERCURY_API_KEY` â€” secret key Inception Labs Mercury (hanya dipakai di sisi server `/api/gemini`).
 
 ### Pola inisialisasi client (penting!)
 Kodebase menggunakan **lebih dari satu pola** untuk bikin client Supabase. Saat menambah/memperbaiki kode, ikuti pola pada file yang sedang Anda ubah:
@@ -150,7 +152,7 @@ Kodebase menggunakan **lebih dari satu pola** untuk bikin client Supabase. Saat 
      (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').replace(/['"]/g, '').trim()
    )
    ```
-2. **Pola helper `getSupabaseUrl/getSupabaseAnonKey`** (supaya aman dari error prerender/SSG Vercel — dipakai di banyak halaman: `absensi`, `administrasi`, `bimbingan`, `guru`, `jadwal`, `jurnal`, `nilai`, `siswa`, `smk/absensi`, `smk/jurnal`, `smk/nilai`, `InactivityHandler`):
+2. **Pola helper `getSupabaseUrl/getSupabaseAnonKey`** (supaya aman dari error prerender/SSG Vercel â€” dipakai di banyak halaman: `absensi`, `administrasi`, `bimbingan`, `guru`, `jadwal`, `jurnal`, `nilai`, `siswa`, `smk/absensi`, `smk/jurnal`, `smk/nilai`, `InactivityHandler`):
    ```ts
    const getSupabaseUrl = () =>
      (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://kvrulbdvgxfrtmznpjnm.supabase.co')
@@ -159,38 +161,40 @@ Kodebase menggunakan **lebih dari satu pola** untuk bikin client Supabase. Saat 
      (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder').replace(/['"]/g, '').trim()
    const supabase = createClient(getSupabaseUrl(), getSupabaseAnonKey())
    ```
-3. **Pola client terpusat** (`@/lib/supabase`) — dipakai `app/smk/page.tsx`, `app/smk/jadwal/page.tsx`, `app/smk/master/page.tsx`.
+3. **Pola client terpusat** (`@/lib/supabase`) â€” dipakai `app/smk/page.tsx`, `app/smk/jadwal/page.tsx`, `app/smk/master/page.tsx`.
 
-> Peringatan: Jangan inisialisasi client Supabase di **top-level file yang di-prerender** tanpa helper yang aman — bisa memicu error build. Gunakan pola helper atau init di dalam `useEffect`/fungsi.
+> Peringatan: Jangan inisialisasi client Supabase di **top-level file yang di-prerender** tanpa helper yang aman â€” bisa memicu error build. Gunakan pola helper atau init di dalam `useEffect`/fungsi.
 
 ### Tabel dalam database (dari `app/cek-struktur/page.tsx`)
 Daftar tabel `ALL_TABLES` (total **22 tabel**, sama dengan `app/cek-struktur/page.tsx`): `absensi`, `absensi_guru`, `bank_soal`, `bimbingan_wali`, `guru`, `guru_mapel`, `honorarium_pengaturan`, `honorarium_potongan`, `honorarium_penerima`, `honorarium_tugas_tambahan`, `honorarium_rekap`, `honorarium_audit_log`, `jadwal`, `jurnal_agenda`, `kelas`, `mapel`, `master_jam`, `nilai`, `profiles`, `presensi_piket`, `siswa`, `surat_administrasi`.
 
 Kolom penting yang teramati di kode:
 - **`guru`**: `id`, `nama_lengkap`, `email`, `password`, `role` (`'operator' | 'guru'`), `NUPTK`, `nip`, `jabatan`, `unit_mengajar`.
-- **`kelas`**: `id`, `nama_kelas`, `tingkat`, `jenjang` (`SMP`/`SMK`), `jurusan`, `wali_kelas_id` (FK → `guru.id`).
-- **`siswa`**: `id`, `nisn`, `nama_lengkap`, `jenis_kelamin`, `kelas_id` (FK → `kelas.id`), `jenjang`, plus data identitas (TTL, agama, alamat, ortu, dll.).
+- **`kelas`**: `id`, `nama_kelas`, `tingkat`, `jenjang` (`SMP`/`SMK`), `jurusan`, `wali_kelas_id` (FK â†’ `guru.id`).
+- **`siswa`**: `id`, `nisn`, `nama_lengkap`, `jenis_kelamin`, `kelas_id` (FK â†’ `kelas.id`), `jenjang`, plus data identitas (TTL, agama, alamat, ortu, dll.).
 - **`mapel`**: `id`, `kode_mapel`, `nama_mapel`, `kelompok`, `tingkat`, `jumlah_jp`, `semester`, `tahun_ajaran`, `urutan`, `jenjang`.
-- **`absensi`**, **`jadwal`** (hari, jam, jam_ke, kelas_id, mapel_id, guru_email, kelas, mapel, jenjang, semester, tahun_ajaran — guru dicatat via `guru_email`, TIDAK ada kolom `guru_id`), **`jurnal_agenda`**, **`nilai`** (siswa_id, mata_pelajaran, semester, dst.), **`bimbingan_wali`**, **`surat_administrasi`** (nomor_surat, jenis_surat, penerima, keterangan, semester, tahun_ajaran), **`master_jam`** (hari, jam_ke, waktu_mulai, waktu_selesai, keterangan, jenjang), **`bank_soal`**, **`profiles`**, **`guru_mapel`** (relasi guru↔mapel).
-- **`absensi_guru`** (presensi harian guru: tanggal, guru_email, nama_lengkap, status, keterangan, input_by — dipakai `app/components/absensi/AbsensiGuruTab.tsx` & honorarium) dan **`presensi_piket`** (piket guru: tanggal, guru_email, nama_guru, jenis_tugas, keterangan — ada di database, saat ini belum dipakai halaman mana pun).
-- **Tabel honorarium** (`/honorarium`): **`honorarium_pengaturan`** (tarif_jp, tarif_transport_harian, tarif_piket, tunjangan_wali_kelas — satu baris global), **`honorarium_potongan`** (nama, aktif, tipe `nominal`/`persen`, nilai, urutan), **`honorarium_penerima`**, **`honorarium_tugas_tambahan`** (periode, tanggal, kegiatan, guru_id, nominal), **`honorarium_rekap`** (rekap gaji per periode guru), **`honorarium_audit_log`** (kategori `master`/`rekap`/`riwayat`, catat perubahan nilai lama → baru). Skema lengkap di `docs/schema-honorarium.sql`.
+- **`absensi`**, **`jadwal`** (hari, jam, guru_id, mapel_id, kelas_id), **`jurnal_agenda`**, **`nilai`** (siswa_id, mata_pelajaran, semester, dst.), **`bimbingan_wali`**, **`surat_administrasi`** (nomor_surat, jenis_surat, penerima, keterangan, semester, tahun_ajaran), **`master_jam`** (hari, jam_ke, waktu_mulai, waktu_selesai, keterangan, jenjang), **`bank_soal`**, **`profiles`**, **`guru_mapel`** (relasi guruâ†”mapel).
+- **`absensi_guru`** (presensi harian guru: tanggal, guru_email, nama_lengkap, status, keterangan, input_by â€” dipakai `app/components/absensi/AbsensiGuruTab.tsx` & honorarium) dan **`presensi_piket`** (piket guru: tanggal, guru_email, nama_guru, jenis_tugas, keterangan â€” dipakai honorarium untuk menghitung piket & di-seed ke `absensi_guru` via `docs/migrasi-absensi-guru.sql`).
+- **Tabel honorarium** (`/honorarium`): **`honorarium_pengaturan`** (tarif_jp, tarif_transport_harian, tarif_piket, tunjangan_wali_kelas â€” satu baris global), **`honorarium_potongan`** (nama, aktif, tipe `nominal`/`persen`, nilai, urutan), **`honorarium_penerima`**, **`honorarium_tugas_tambahan`** (periode, tanggal, kegiatan, guru_id, nominal), **`honorarium_rekap`** (rekap gaji per periode guru; kolom `piket` = hari hadir Ã— tarif_piket untuk staf piket, ditambahkan via `docs/migrasi-piket-rekap.sql`; status `DRAFT` â†’ `DISAHKAN KEPSEK` â†’ `DISAHKAN YAYASAN` â†’ `PAID`), **`honorarium_audit_log`** (kategori `master`/`rekap`/`riwayat`, catat perubahan nilai lama â†’ baru; hanya Pengurus Utama). Skema lengkap di `docs/schema-honorarium.sql`.
+
+- **RPC database** â€” `simpan_absensi` (`docs/migrasi-rpc-simpan-absensi.sql`): simpan absensi SMP & SMK dalam 1 transaksi atomik (DELETE+INSERT, rollback otomatis bila gagal); kolom `tanggal` pada `absensi` bertipe TEXT. `honorarium_save_rekap` (di `docs/migrasi-yayasan-edit-rekap.sql` + `migrasi-piket-rekap.sql`): simpan rekap honor dengan kunci periode yang sudah disahkan/dibayar.
 
 ### Relasi utama
-- `kelas.wali_kelas_id` → `guru.id`.
-- `siswa.kelas_id` → `kelas.id`.
+- `kelas.wali_kelas_id` â†’ `guru.id`.
+- `siswa.kelas_id` â†’ `kelas.id`.
 - `jadwal` menghubungkan `guru`, `mapel`, `kelas` (via kolom id/relasi).
-- `nilai.siswa_id` → `siswa.id`.
+- `nilai.siswa_id` â†’ `siswa.id`.
 - Auth Supabase memakai tabel internal `auth.users`; data profil/role tambahan ada di `guru` (cocok berdasarkan email).
 
 ---
 
 ## 6. Alur Autentikasi & Kontrol Akses
 
-1. Login: `app/login/page.tsx` → `supabase.auth.signInWithPassword(...)`.
+1. Login: `app/login/page.tsx` â†’ `supabase.auth.signInWithPassword(...)`.
 2. Status sesi: `supabase.auth.getUser()` (dipakai di `useAuthRole` dan halaman-halaman).
 3. Role: `hooks/useAuthRole.ts` mencocokkan email user dengan tabel `guru` (`ilike`), lalu set `role` (`operator`/`guru`) dan cek `isWaliKelas`.
-4. Guard halaman: sebagian besar halaman CRUD mengecek `isOperator`; jika bukan operator → `router.push('/')`. Halaman `bimbingan` mengecek `canAccessBimbingan`.
-5. Auto-logout: `components/InactivityHandler.tsx` → `supabase.auth.signOut()` setelah 1 jam idle.
+4. Guard halaman: sebagian besar halaman CRUD mengecek `isOperator`; jika bukan operator â†’ `router.push('/')`. Halaman `bimbingan` mengecek `canAccessBimbingan`.
+5. Auto-logout: `components/InactivityHandler.tsx` â†’ `supabase.auth.signOut()` setelah 1 jam idle.
 
 ---
 
@@ -212,23 +216,23 @@ Kolom penting yang teramati di kode:
 ## 8. Konvensi & Aturan Kerja (Harus Diikuti)
 
 1. **Baca AGENTS.md** sebelum mengubah kode Next.js (versi 16 punya perubahan API; dokumentasi tersedia di `node_modules/next/dist/docs/`).
-2. **Ikuti pola file yang sedang Anda ubah** — terutama cara inisialisasi Supabase client (lihat §5) dan penggunaan `useAuthRole` untuk guard akses.
-3. **Halaman adalah `'use client'`** — sebagian besar logika & query Supabase berjalan di browser. Jika menambah logika server, gunakan route API (`app/api/...`) atau komponen Server.
-4. **Jangan meletakkan secret di frontend** — `MERCURY_API_KEY` hanya boleh dipakai di `/api/gemini` (server). `NEXT_PUBLIC_*` bersifat publik.
+2. **Ikuti pola file yang sedang Anda ubah** â€” terutama cara inisialisasi Supabase client (lihat Â§5) dan penggunaan `useAuthRole` untuk guard akses.
+3. **Halaman adalah `'use client'`** â€” sebagian besar logika & query Supabase berjalan di browser. Jika menambah logika server, gunakan route API (`app/api/...`) atau komponen Server.
+4. **Jangan meletakkan secret di frontend** â€” `MERCURY_API_KEY` hanya boleh dipakai di `/api/gemini` (server). `NEXT_PUBLIC_*` bersifat publik.
 5. **Alias** `@/*` dan jalur relatif saling dipakai; jika menambah file, ikuti konvensi di folder sekitarnya.
 6. **Styling** Tailwind v4 + `dark` mode via class di `<html>`; gunakan pola dark mode (mengikuti `isDarkMode` state + `localStorage('theme')`) bila ada.
-7. **Routing** — tambah halaman dengan membuat folder `app/<path>/page.tsx`. Untuk fitur SMK, tempatkan di bawah `app/smk/<path>/`.
-8. **Role guard** — untuk halaman CRUD yang khusus operator, ikuti pola `useEffect` + `router.push('/')` saat `!isOperator`.
+7. **Routing** â€” tambah halaman dengan membuat folder `app/<path>/page.tsx`. Untuk fitur SMK, tempatkan di bawah `app/smk/<path>/`.
+8. **Role guard** â€” untuk halaman CRUD yang khusus operator, ikuti pola `useEffect` + `router.push('/')` saat `!isOperator`.
 9. **Jangan hapus/ubah** blok `<!-- BEGIN/END:nextjs-agent-rules -->` di `AGENTS.md`.
-10. **Pengurutan kelas** — Untuk daftar/dropdown pilihan kelas, gunakan helper terpusat di `@/lib/utils`: `getKelasGradeWeight`, `compareKelasName`, dan `sortKelas`. Urutan yang benar: SMP `VII→VIII→IX` dan SMK `X→XI→XII`. JANGAN mengandalkan `.order('nama_kelas')` (alfabetis) karena urutan Romawi salah (misalnya `IX` muncul sebelum `VII`); bungkus array dengan `sortKelas(...)` setelah mengambil data. Halaman yang sudah benar (contoh: `bimbingan` memakai `sortKelas7to12`, `laporan` & `ai` memakai `getKelasGradeWeight`/urutan `tingkat`) jangan diubah.
+10. **Pengurutan kelas** â€” Untuk daftar/dropdown pilihan kelas, gunakan helper terpusat di `@/lib/utils`: `getKelasGradeWeight`, `compareKelasName`, dan `sortKelas`. Urutan yang benar: SMP `VIIâ†’VIIIâ†’IX` dan SMK `Xâ†’XIâ†’XII`. JANGAN mengandalkan `.order('nama_kelas')` (alfabetis) karena urutan Romawi salah (misalnya `IX` muncul sebelum `VII`); bungkus array dengan `sortKelas(...)` setelah mengambil data. Halaman yang sudah benar (contoh: `bimbingan` memakai `sortKelas7to12`, `laporan` & `ai` memakai `getKelasGradeWeight`/urutan `tingkat`) jangan diubah.
 
 ---
 
 ## 9. Lokasi Umum Bug (Petunjuk)
-- **Error prerender/SSG Vercel** → biasanya karena inisialisasi Supabase client di top-level tanpa helper aman; pindah ke pola `getSupabaseUrl/getSupabaseAnonKey` atau init di dalam `useEffect`.
-- **Role salah / redirect tidak sesuai** → cek `hooks/useAuthRole.ts` (pencocokan email `.ilike`, default role `guru`).
-- **Data tidak muncul/kolom salah** → cek nama tabel & kolom di kode vs skema nyata via `/cek-struktur`.
-- **AI tidak merespons** → cek `MERCURY_API_KEY` di `.env.local`/Vercel; cek log `/api/gemini`; coba ganti model fallback.
-- **Dark mode tidak konsisten** → periksa penyimpanan `localStorage('theme')` dan class `dark` di `<html>`.
+- **Error prerender/SSG Vercel** â†’ biasanya karena inisialisasi Supabase client di top-level tanpa helper aman; pindah ke pola `getSupabaseUrl/getSupabaseAnonKey` atau init di dalam `useEffect`.
+- **Role salah / redirect tidak sesuai** â†’ cek `hooks/useAuthRole.ts` (pencocokan email `.ilike`, default role `guru`).
+- **Data tidak muncul/kolom salah** â†’ cek nama tabel & kolom di kode vs skema nyata via `/cek-struktur`.
+- **AI tidak merespons** â†’ cek `MERCURY_API_KEY` di `.env.local`/Vercel; cek log `/api/gemini`; coba ganti model fallback.
+- **Dark mode tidak konsisten** â†’ periksa penyimpanan `localStorage('theme')` dan class `dark` di `<html>`.
 
 
