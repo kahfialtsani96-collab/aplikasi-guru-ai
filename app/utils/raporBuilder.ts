@@ -335,6 +335,11 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
     }
   }
 
+  if (!isSmk && (gradeWeight === 8 || gradeWeight === 9)) {
+    finalNamaKepsek = 'MUZAINI AL KAHFI'
+    finalNipKepsek = 'NUPTK. -'
+  }
+
   const namaSatuanPendidikan = isSmk ? 'SMK MUNA MUSTOFA' : (gradeWeight === 8 || gradeWeight === 9) ? 'MTs MUNA MUSTOFA' : 'SMP MUNA MUSTOFA'
   const namaSatuanTitle = isSmk ? 'SMK Muna Mustofa' : (gradeWeight === 8 || gradeWeight === 9) ? 'MTs Muna Mustofa' : 'SMP Muna Mustofa'
   const npsnSekolah = isSmk ? '- (Menginduk)' : '71407877'
