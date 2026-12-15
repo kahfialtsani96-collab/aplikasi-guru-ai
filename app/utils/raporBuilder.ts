@@ -24,6 +24,15 @@ export interface RaporSiswaItem {
   nama_ayah?: string
   nama_ibu?: string
   nama_wali?: string
+  pekerjaan_wali?: string
+  pekerjaan_ibu?: string
+  pekerjaan_ayah?: string
+  alamat_orang_tua?: string
+  diterima_tanggal?: string
+  diterima_kelas?: string
+  telepon?: string
+  anak_ke?: string
+  status_keluarga?: string
   kelas_id?: number
 }
 
@@ -707,21 +716,21 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
           <tr><td>3. Tempat, Tanggal Lahir</td><td>:</td><td>${ttlText}</td></tr>
           <tr><td>4. Jenis Kelamin</td><td>:</td><td>${targetSiswa.jenis_kelamin || 'Laki-laki / Perempuan'}</td></tr>
           <tr><td>5. Agama</td><td>:</td><td>${targetSiswa.agama || 'Islam'}</td></tr>
-          <tr><td>6. Status dalam Keluarga</td><td>:</td><td>Anak Kandung</td></tr>
-          <tr><td>7. Anak ke</td><td>:</td><td>........</td></tr>
+          <tr><td>6. Status dalam Keluarga</td><td>:</td><td>${targetSiswa.status_keluarga || 'Anak Kandung'}</td></tr>
+          <tr><td>7. Anak ke</td><td>:</td><td>${targetSiswa.anak_ke || '........'}</td></tr>
           <tr><td>8. Alamat Peserta Didik</td><td>:</td><td>${targetSiswa.alamat || '........................................................'}</td></tr>
-          <tr><td>9. Nomor Telepon Rumah / HP</td><td>:</td><td>........................................................</td></tr>
+          <tr><td>9. Nomor Telepon Rumah / HP</td><td>:</td><td>${targetSiswa.telepon || '........................................................'}</td></tr>
           <tr><td>10. Sekolah Asal</td><td>:</td><td>${sekolahAsalDefault}</td></tr>
           <tr><td>11. Diterima di Sekolah Ini</td><td></td><td></td></tr>
-          <tr><td style="padding-left: 16px;">a. Di Kelas</td><td>:</td><td><b>${namaKelasStr}</b></td></tr>
-          <tr><td style="padding-left: 16px;">b. Pada Tanggal</td><td>:</td><td>Juli ${selectedTahunAjaran.split('/')[0]}</td></tr>
+          <tr><td style="padding-left: 16px;">a. Di Kelas</td><td>:</td><td><b>${targetSiswa.diterima_kelas || namaKelasStr}</b></td></tr>
+          <tr><td style="padding-left: 16px;">b. Pada Tanggal</td><td>:</td><td>${targetSiswa.diterima_tanggal || `Juli ${selectedTahunAjaran.split('/')[0]}`}</td></tr>
           <tr><td>12. Nama Orang Tua</td><td></td><td></td></tr>
           <tr><td style="padding-left: 16px;">a. Ayah</td><td>:</td><td>${targetSiswa.nama_ayah || '........................................................'}</td></tr>
           <tr><td style="padding-left: 16px;">b. Ibu</td><td>:</td><td>${targetSiswa.nama_ibu || '........................................................'}</td></tr>
-          <tr><td>13. Alamat Orang Tua</td><td>:</td><td>${targetSiswa.alamat || '........................................................'}</td></tr>
-          <tr><td>14. Pekerjaan Orang Tua (Ayah / Ibu)</td><td>:</td><td>.................................... / ....................................</td></tr>
+          <tr><td>13. Alamat Orang Tua</td><td>:</td><td>${targetSiswa.alamat_orang_tua || targetSiswa.alamat || '........................................................'}</td></tr>
+          <tr><td>14. Pekerjaan Orang Tua (Ayah / Ibu)</td><td>:</td><td>${targetSiswa.pekerjaan_ayah || '....................................'} / ${targetSiswa.pekerjaan_ibu || '....................................'}</td></tr>
           <tr><td>15. Nama Wali Peserta Didik</td><td>:</td><td>${targetSiswa.nama_wali || '-'}</td></tr>
-          <tr><td>16. Pekerjaan Wali Peserta Didik</td><td>:</td><td>-</td></tr>
+          <tr><td>16. Pekerjaan Wali Peserta Didik</td><td>:</td><td>${targetSiswa.pekerjaan_wali || '-'}</td></tr>
         </table>
 
         <!-- KOTAK PAS FOTO 3X4 & TTD KEPALA SEKOLAH -->

@@ -41,6 +41,24 @@ interface SiswaSmk {
   nama_lengkap: string
   jenis_kelamin: string | null
   kelas_id: number | null
+  nis?: string | null
+  tempat_lahir?: string | null
+  tanggal_lahir?: string | null
+  agama?: string | null
+  status_keluarga?: string | null
+  anak_ke?: string | null
+  alamat?: string | null
+  telepon?: string | null
+  sekolah_asal?: string | null
+  diterima_kelas?: string | null
+  diterima_tanggal?: string | null
+  nama_ayah?: string | null
+  nama_ibu?: string | null
+  alamat_orang_tua?: string | null
+  pekerjaan_ayah?: string | null
+  pekerjaan_ibu?: string | null
+  nama_wali?: string | null
+  pekerjaan_wali?: string | null
 }
 
 interface MapelSmk {
@@ -162,6 +180,7 @@ export default function SmkMasterOperatorPage() {
   const [editNamaSiswa, setEditNamaSiswa] = useState('')
   const [editJkSiswa, setEditJkSiswa] = useState('L')
   const [editKelasSiswaId, setEditKelasSiswaId] = useState('')
+  const [editIdentitas, setEditIdentitas] = useState<Record<string, string>>({})
 
   // Edit Mapel
   const [editingMapelId, setEditingMapelId] = useState<number | null>(null)
@@ -241,7 +260,7 @@ export default function SmkMasterOperatorPage() {
           .order('nama_kelas', { ascending: true }),
         supabase
           .from('siswa')
-          .select('id, nisn, nama_lengkap, jenis_kelamin, kelas_id')
+          .select('*')
           .eq('jenjang', 'SMK')
           .not('kelas_id', 'is', null)
           .order('nama_lengkap', { ascending: true }),
@@ -433,6 +452,7 @@ export default function SmkMasterOperatorPage() {
     setEditNisnSiswa(s.nisn || '')
     setEditJkSiswa(s.jenis_kelamin || 'L')
     setEditKelasSiswaId(s.kelas_id ? String(s.kelas_id) : '')
+    setEditIdentitas(Object.fromEntries(['nis','tempat_lahir','tanggal_lahir','agama','status_keluarga','anak_ke','alamat','telepon','sekolah_asal','diterima_kelas','diterima_tanggal','nama_ayah','nama_ibu','alamat_orang_tua','pekerjaan_ayah','pekerjaan_ibu','nama_wali','pekerjaan_wali'].map((k) => [k, String((s as any)[k] || '')])))
   }
 
   const handleUpdateSiswa = async (e: React.FormEvent) => {
@@ -451,6 +471,7 @@ export default function SmkMasterOperatorPage() {
           nama_lengkap: editNamaSiswa.trim().toUpperCase(),
           jenis_kelamin: editJkSiswa,
           kelas_id: Number(editKelasSiswaId),
+          ...Object.fromEntries(Object.entries(editIdentitas).map(([k, v]) => [k, v.trim() || null])),
         })
         .eq('id', editingSiswaId)
 
@@ -1112,6 +1133,24 @@ export default function SmkMasterOperatorPage() {
                                     </option>
                                   ))}
                                 </select>
+                                <input type="text" value={editIdentitas.nis || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, nis: e.target.value }))} placeholder="NIS" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.tempat_lahir || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, tempat_lahir: e.target.value }))} placeholder="Tempat Lahir" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.tanggal_lahir || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, tanggal_lahir: e.target.value }))} placeholder="Tanggal Lahir" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.agama || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, agama: e.target.value }))} placeholder="Agama" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.status_keluarga || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, status_keluarga: e.target.value }))} placeholder="Status dalam Keluarga" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.anak_ke || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, anak_ke: e.target.value }))} placeholder="Anak ke" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.alamat || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, alamat: e.target.value }))} placeholder="Alamat Peserta Didik" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.telepon || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, telepon: e.target.value }))} placeholder="Nomor Telepon / HP" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.sekolah_asal || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, sekolah_asal: e.target.value }))} placeholder="Sekolah Asal" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.diterima_kelas || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, diterima_kelas: e.target.value }))} placeholder="Diterima di Kelas" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.diterima_tanggal || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, diterima_tanggal: e.target.value }))} placeholder="Diterima pada Tanggal" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.nama_ayah || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, nama_ayah: e.target.value }))} placeholder="Nama Ayah" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.nama_ibu || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, nama_ibu: e.target.value }))} placeholder="Nama Ibu" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.alamat_orang_tua || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, alamat_orang_tua: e.target.value }))} placeholder="Alamat Orang Tua" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.pekerjaan_ayah || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, pekerjaan_ayah: e.target.value }))} placeholder="Pekerjaan Ayah" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.pekerjaan_ibu || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, pekerjaan_ibu: e.target.value }))} placeholder="Pekerjaan Ibu" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.nama_wali || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, nama_wali: e.target.value }))} placeholder="Nama Wali" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+                                <input type="text" value={editIdentitas.pekerjaan_wali || ''} onChange={(e) => setEditIdentitas((prev) => ({ ...prev, pekerjaan_wali: e.target.value }))} placeholder="Pekerjaan Wali" className="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
                               </div>
 
                               <div className="flex items-center justify-end gap-1.5 pt-1">
