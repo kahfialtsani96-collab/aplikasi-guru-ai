@@ -610,7 +610,23 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
   `
 
   // Kop Surat Halaman 3 (SMK fallback ke header teks resmi jika kop-smk.png belum tersedia)
-  const kopRaporHtml = !isSmk
+  const kopRaporHtml = !isSmk && (gradeWeight === 8 || gradeWeight === 9)
+    ? `
+      <div style="border-bottom: 3px double #000; padding-bottom: 6px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 14px;">
+        <div style="flex: 0 0 auto;">
+          <img src="${originUrl}/logo-kemenag-mts.png" alt="Logo Kemenag" style="width: 96px; height: 96px; object-fit: contain; display: block;" onerror="this.style.display='none';" />
+        </div>
+        <div style="text-align: center; flex: 1;">
+          <p style="margin: 0; font-size: 11pt; font-weight: bold; letter-spacing: 0.5px;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</p>
+          <h2 style="margin: 3px 0; font-size: 16pt; font-weight: bold; letter-spacing: 0.8px;">MTs MUNA MUSTOFA</h2>
+          <p style="margin: 0; font-size: 10pt; font-style: italic;">Jl. PPTQ Muna Mustofa Kecamatan Gisting Kabupaten Tanggamus - Lampung</p>
+        </div>
+        <div style="flex: 0 0 auto;">
+          <img src="${originUrl}/logo-mts.png" alt="Logo MTs Muna Mustofa" style="width: 96px; height: 96px; object-fit: contain; display: block;" onerror="this.style.display='none';" />
+        </div>
+      </div>
+    `
+    : !isSmk
     ? `<img src="${originUrl}/kop-surat.png" alt="Kop Surat SMP" style="width: 100%; height: auto; display: block;" />`
     : `
       <div style="border-bottom: 3px double #000; padding-bottom: 6px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 14px;">
