@@ -216,6 +216,9 @@ function isMapelMatchGrade(tingkatMapel: string | null | undefined, gradeWeight:
   if (!raw || raw.includes('SEMUA') || raw === 'ALL' || raw === '-') return true
 
   const tokens = raw.split(/[,;/\-\s]+/).filter(Boolean)
+  if (gradeWeight === 8) return tokens.includes('VIII') || tokens.includes('8')
+  if (gradeWeight === 9) return tokens.includes('IX') || tokens.includes('9')
+  if (gradeWeight === 7) return !tokens.includes('VIII') && !tokens.includes('IX')
   if (gradeWeight === 10) return tokens.includes('X') || tokens.includes('10')
   if (gradeWeight === 11) return tokens.includes('XI') || tokens.includes('11')
   if (gradeWeight === 12) return tokens.includes('XII') || tokens.includes('12')
@@ -362,7 +365,13 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
 
       const mJenjang = String(m.jenjang || 'SMP').trim().toUpperCase()
       if (!isSmk) {
-        return mJenjang === 'SMP' || mJenjang === 'SEMUA' || mJenjang === 'SMP & SMK'
+        if (!(mJenjang === 'SMP' || mJenjang === 'SEMUA' || mJenjang === 'SMP & SMK')) return false
+        // Kelas 8 & 9 memakai susunan mapel khusus (Ketua, 15 Des 2026):
+        // hanya baris bertingkat VIII/IX. Kelas 7 tetap susunan lama.
+        if (gradeWeight === 8 || gradeWeight === 9) {
+          return /VIII|IX/.test(String(m.tingkat || '').toUpperCase())
+        }
+        return !/VIII|IX/.test(String(m.tingkat || '').toUpperCase())
       } else {
         const matchUnit = mJenjang === 'SMK' || mJenjang === 'SEMUA' || mJenjang === 'SMP & SMK'
         if (!matchUnit) return false
