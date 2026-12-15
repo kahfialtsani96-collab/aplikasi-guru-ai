@@ -84,9 +84,12 @@ export default function RaporPreviewModal({
       const row = cell.closest('tr')
       if (!row) return
       const tds = row.querySelectorAll('td')
-      const nilaiCell = tds[3]
-      const predikatCell = tds[4]
-      if (!nilaiCell || !predikatCell) return
+      // Kelas 8/9 tanpa kolom KKM & Predikat: Nilai di kolom 3 (indeks 2).
+      // Format lain: No|Mapel|KKM|Nilai|Predikat|Capaian (indeks 3 & 4).
+      const tanpaKkmPredikat = tds.length <= 4
+      const nilaiCell = tanpaKkmPredikat ? tds[2] : tds[3]
+      const predikatCell = tanpaKkmPredikat ? null : tds[4]
+      if (!nilaiCell) return
 
       const raw = (nilaiCell.textContent || '').trim().replace(',', '.')
       if (raw === '' || raw === '-') return
@@ -99,7 +102,7 @@ export default function RaporPreviewModal({
         nilaiBulat,
         cell.getAttribute('data-mapel-desc-name') || ''
       )
-      predikatCell.textContent = `${predObj.huruf} (${predObj.keterangan})`
+      if (predikatCell) predikatCell.textContent = `${predObj.huruf} (${predObj.keterangan})`
 
       const mId = cell.getAttribute('data-mapel-desc-id') || ''
       const mName = cell.getAttribute('data-mapel-desc-name') || ''
