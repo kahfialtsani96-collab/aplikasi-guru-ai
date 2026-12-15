@@ -165,6 +165,27 @@ export default function RaporPreviewModal({
         }
       })
 
+
+      // Ekstrakurikuler memakai predikat huruf A/B/C/D, bukan nilai angka:
+      // isi keterangannya dari template khusus Qiro'ah/Pramuka.
+      raporPreviewRef.current
+        .querySelectorAll<HTMLElement>('[data-ekskul-predikat]')
+        .forEach((cell) => {
+          const nama = cell.getAttribute('data-ekskul-predikat') || ''
+          const huruf = (cell.textContent || '').trim().toUpperCase().charAt(0)
+          const desc = raporPreviewRef.current?.querySelector<HTMLElement>(
+            `[data-ekskul-desc="${nama}"]`
+          )
+          if (desc) desc.textContent = getDeskripsiEkskulByPredikat(nama, huruf)
+          const keterangan: Record<string, string> = {
+            A: 'Sangat Baik',
+            B: 'Baik',
+            C: 'Cukup Baik',
+            D: 'Perlu Bimbingan',
+          }
+          if (keterangan[huruf]) cell.textContent = `${huruf} (${keterangan[huruf]})`
+        })
+
       setAiStatusMsg(`✅ ${updatedCount} capaian diperbarui!`)
       setTimeout(() => setAiStatusMsg(''), 4000)
     } catch (err: any) {
