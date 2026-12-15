@@ -139,6 +139,7 @@ const TEMPLATE_DESKRIPSI: { kata: string[]; teks: Record<RentangDeskripsi, strin
   { kata: ['PERTANIAN'], teks: { A: 'Menunjukkan penguasaan yang sangat baik dalam budidaya tanaman dan perawatan lingkungan pertanian secara terampil.', B: 'Menunjukkan penguasaan yang baik dalam budidaya tanaman dan perawatan lingkungan pertanian.', C: 'Menunjukkan penguasaan yang cukup baik dalam budidaya tanaman dasar, perlu peningkatan dalam perawatan dan ketelitiannya.', D: 'Perlu bimbingan lebih lanjut dalam budidaya tanaman dasar.' } },
   { kata: ['QIRO'], teks: { A: 'Menunjukkan kemampuan yang sangat baik dalam membaca Al-Qur\'an dengan tartil, menerapkan kaidah tajwid, serta menjaga adab dan kedisiplinan dalam kegiatan Qiro\'ah.', B: 'Menunjukkan kemampuan yang baik dalam membaca Al-Qur\'an dengan tartil dan menerapkan kaidah tajwid serta disiplin mengikuti kegiatan Qiro\'ah.', C: 'Menunjukkan kemampuan yang cukup baik dalam membaca Al-Qur\'an, perlu peningkatan dalam ketepatan tajwid, kelancaran bacaan, dan konsistensi mengikuti kegiatan Qiro\'ah.', D: 'Perlu bimbingan lebih lanjut dalam membaca Al-Qur\'an, ketepatan tajwid, dan kedisiplinan mengikuti kegiatan Qiro\'ah.' } },
   { kata: ['PRAMUKA'], teks: { A: 'Menunjukkan kedisiplinan, kemandirian, tanggung jawab, dan kepemimpinan yang sangat baik serta aktif bekerja sama dalam kegiatan Pramuka.', B: 'Menunjukkan kedisiplinan, kemandirian, dan tanggung jawab yang baik serta aktif bekerja sama dalam kegiatan Pramuka.', C: 'Menunjukkan kedisiplinan dan tanggung jawab yang cukup baik dalam kegiatan Pramuka, perlu peningkatan dalam kemandirian, kepemimpinan, dan kerja sama.', D: 'Perlu bimbingan lebih lanjut dalam kedisiplinan, kemandirian, tanggung jawab, dan kerja sama pada kegiatan Pramuka.' } },
+  { kata: ['SHALAT', 'ADAB ISLAMI'], teks: { A: 'Menunjukkan pembiasaan yang sangat baik dalam shalat berjamaah, berakhlak santun kepada guru, menghormati sesama teman, serta menjaga adab Islami secara konsisten.', B: 'Menunjukkan pembiasaan yang baik dalam shalat berjamaah, berakhlak santun kepada guru, dan menghormati sesama teman.', C: 'Menunjukkan pembiasaan yang cukup baik dalam shalat berjamaah dan adab Islami, perlu peningkatan dalam kedisiplinan dan konsistensi melaksanakannya.', D: 'Perlu bimbingan lebih lanjut dalam membiasakan shalat berjamaah, kedisiplinan, dan adab Islami.' } },
 ]
 
 export function getDeskripsiEkskulByPredikat(nama: string, predikat: string): string {
@@ -825,14 +826,14 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
             <tr>
               <td style="text-align: center;">1</td>
               <td><b>Qiro&apos;ah &amp; Tahsin Al-Qur&apos;an</b></td>
-              <td style="text-align: center; font-weight: bold;">${predikatQiroah ? `${predikatQiroah.huruf} (${predikatQiroah.keterangan})` : '-'}</td>
-              <td style="font-size: 8.8pt;">${predikatQiroah ? `Mampu membaca Al-Qur&apos;an sesuai kaidah tajwid dan makharijul huruf dengan ${predikatQiroah.keterangan.toLowerCase()}.` : 'Belum ada penilaian Qiro&apos;ah &amp; Tahsin Al-Qur&apos;an pada semester ini.'}</td>
+              <td data-ekskul-predikat="QIRO'AH" style="text-align: center; font-weight: bold;">${predikatQiroah ? `${predikatQiroah.huruf} (${predikatQiroah.keterangan})` : '-'}</td>
+              <td data-ekskul-desc="QIRO'AH" style="font-size: 8.8pt;">${predikatQiroah ? getDeskripsiEkskulByPredikat("QIRO'AH", predikatQiroah.huruf) : 'Belum ada penilaian Qiro&apos;ah &amp; Tahsin Al-Qur&apos;an pada semester ini.'}</td>
             </tr>
             <tr>
               <td style="text-align: center;">2</td>
               <td><b>Shalat Berjamaah &amp; Adab Islami</b></td>
-              <td style="text-align: center; font-weight: bold;">A (Sangat Baik)</td>
-              <td style="font-size: 8.8pt;">Membiasakan shalat berjamaah di sekolah, berakhlak santun kepada guru, serta menghormati sesama teman.</td>
+              <td data-ekskul-predikat="SHALAT BERJAMAAH &amp; ADAB ISLAMI" style="text-align: center; font-weight: bold;">A (Sangat Baik)</td>
+              <td data-ekskul-desc="SHALAT BERJAMAAH &amp; ADAB ISLAMI" style="font-size: 8.8pt;">${getDeskripsiEkskulByPredikat('SHALAT BERJAMAAH & ADAB ISLAMI', 'A')}</td>
             </tr>
           </tbody>
         </table>
