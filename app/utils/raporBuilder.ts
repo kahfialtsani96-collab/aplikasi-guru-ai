@@ -238,8 +238,8 @@ function urutanRaporSmk(nama: string): number {
   if (n.includes('INFORMATIKA')) return 7
   if (n.includes('KEWIRAUSAHAAN')) return 8
   if (n.includes('SENI') || n.includes('SBK')) return 9
-  if (n.includes('PJOK')) return 10
-  if (n.includes('DKV')) return 11
+  if (n.includes('PJOK') || n.includes('PENDIDIKAN JASMANI')) return 10
+  if (n.includes('DKV') || n.includes('DESAIN KOMUNIKASI VISUAL')) return 11
   if (n.includes('LAMPUNG')) return 12
   if (n.includes('QIRO')) return 13
   if (n.includes('PRAMUKA')) return 14
