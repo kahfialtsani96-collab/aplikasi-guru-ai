@@ -600,11 +600,14 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
         <div style="flex: 0 0 auto;">
           <img src="${originUrl}/logo-smk.png" alt="Logo SMK" style="width: 104px; height: 104px; object-fit: contain; display: block;" onerror="this.style.display='none';" />
         </div>
-        <div style="text-align: center;">
+        <div style="text-align: center; flex: 1;">
           <p style="margin: 0; font-size: 11pt; font-weight: bold; letter-spacing: 0.5px;">YAYASAN PONDOK PESANTREN MUNA MUSTOFA LAMPUNG</p>
           <h2 style="margin: 3px 0; font-size: 16pt; font-weight: bold; letter-spacing: 0.8px;">SMK MUNA MUSTOFA</h2>
           <p style="margin: 0; font-size: 10pt; font-weight: bold;">Kompetensi Keahlian: Desain Komunikasi Visual (DKV)</p>
           <p style="margin: 3px 0 0 0; font-size: 9.5pt;">Alamat: Jl. PPTQ Muna Mustofa Kecamatan Gisting Kabupaten Tanggamus 35376</p>
+        </div>
+        <div style="flex: 0 0 auto;">
+          <div style="width: 82px; height: 104px; overflow: hidden;"><img src="${originUrl}/kop-surat.png" alt="Logo Tanggamus Lampung" style="width: 535px; height: auto; max-width: none; margin-left: -448px; margin-top: -5px; display: block;" onerror="this.style.display='none';" /></div>
         </div>
       </div>
     `
