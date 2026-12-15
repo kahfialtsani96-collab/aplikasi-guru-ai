@@ -291,6 +291,7 @@ export default function RaporPreviewModal({
             .from('mapel')
             .insert({
               nama_mapel: nama,
+              kode_mapel: 'SHALAT',
               kelompok: 'Pembiasaan Keagamaan',
               tingkat: 'Semua Tingkat',
               jenjang: meta.unit,
