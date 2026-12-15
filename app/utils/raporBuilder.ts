@@ -34,6 +34,9 @@ export interface RaporSiswaItem {
   anak_ke?: string
   status_keluarga?: string
   kelas_id?: number
+  rapor_sakit?: number | null
+  rapor_izin?: number | null
+  rapor_alfa?: number | null
 }
 
 export interface RaporGuruInfo {
