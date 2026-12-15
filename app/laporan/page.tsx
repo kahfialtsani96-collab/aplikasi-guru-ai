@@ -3093,6 +3093,7 @@ export default function LaporanPage() {
         unit: docData.unitSiswa,
         faseKurikulum: docData.faseKurikulum,
         mapelContexts: docData.mapelContexts,
+        ekskulContexts: docData.ekskulContexts,
       })
       setIsRaporPreviewOpen(true)
     } finally {

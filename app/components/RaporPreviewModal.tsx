@@ -32,6 +32,7 @@ export interface RaporPreviewMeta {
   unit: 'SMP' | 'SMK'
   faseKurikulum: string
   mapelContexts: RaporMapelContextItem[]
+  ekskulContexts?: { id: number | null; nama: string }[]
 }
 
 interface RaporPreviewModalProps {
@@ -241,7 +242,22 @@ export default function RaporPreviewModal({
       })
       .filter((r): r is NonNullable<typeof r> => r !== null)
 
-    if (rowsToUpsert.length === 0) {
+    // Predikat huruf pembiasaan & ekstrakurikuler disimpan sebagai
+    // nilai_akhir representatif (A=90, B=82, C=76, D=70) pada mapel
+    // Qiro'ah/Pramuka/Shalat, supaya rapor berikutnya membaca predikat
+    // yang sama. Qiro'ah pembiasaan & ekskul memakai baris yang sama.
+    const nilaiDariPredikat: Record<string, number> = { A: 90, B: 82, C: 76, D: 70 }
+    const predikatEkskul = new Map<string, number>()
+    raporPreviewRef.current
+      .querySelectorAll<HTMLElement>('[data-ekskul-predikat]')
+      .forEach((cell) => {
+        const namaRaw = cell.getAttribute('data-ekskul-predikat') || ''
+        const nama = namaRaw.replace(/ PEMBIASAAN$/i, '').trim()
+        const huruf = (cell.textContent || '').trim().toUpperCase().charAt(0)
+        if (nama && nilaiDariPredikat[huruf]) predikatEkskul.set(nama, nilaiDariPredikat[huruf])
+      })
+
+    if (rowsToUpsert.length === 0 && predikatEkskul.size === 0) {
       alert('Tidak ada nilai valid di layar untuk disimpan. Isi dulu kolom Nilai di tabel rapor.')
       return
     }
@@ -255,9 +271,53 @@ export default function RaporPreviewModal({
         data: { user },
       } = await supabase.auth.getUser()
       const guruEmail = user?.email?.trim().toLowerCase() || ''
+      const ekskulRows: typeof rowsToUpsert = []
+      for (const [nama, nilaiAkhir] of predikatEkskul.entries()) {
+        let ctx = (meta.ekskulContexts || []).find(
+          (m) => m.nama.trim().toUpperCase() === nama.toUpperCase()
+        )
+        let mapelId = ctx?.id ?? null
+        if (!mapelId) {
+          const { data: existing } = await supabase
+            .from('mapel')
+            .select('id')
+            .eq('nama_mapel', nama)
+            .eq('jenjang', meta.unit)
+            .maybeSingle()
+          mapelId = existing?.id ?? null
+        }
+        if (!mapelId) {
+          const { data: inserted, error: insertError } = await supabase
+            .from('mapel')
+            .insert({
+              nama_mapel: nama,
+              kelompok: 'Pembiasaan Keagamaan',
+              tingkat: 'Semua Tingkat',
+              jenjang: meta.unit,
+              semester: 'Ganjil & Genap',
+              urutan: 99,
+            })
+            .select('id')
+            .single()
+          if (insertError) throw insertError
+          mapelId = inserted.id
+        }
+        ekskulRows.push({
+          siswa_id: siswaId,
+          ...(meta.kelasId ? { kelas_id: meta.kelasId } : {}),
+          mapel_id: mapelId,
+          mata_pelajaran: nama,
+          nilai_akhir: nilaiAkhir,
+          semester: selectedSemester,
+          tahun_ajaran: tahunAjaran,
+          jenjang: meta.unit,
+        })
+      }
+
+      const semuaRows = [...rowsToUpsert, ...ekskulRows]
       const rows = guruEmail
-        ? rowsToUpsert.map((r) => ({ ...r, guru_email: guruEmail }))
-        : rowsToUpsert
+        ? semuaRows.map((r) => ({ ...r, guru_email: guruEmail }))
+        : semuaRows
 
       const { error } = await supabase
         .from('nilai')

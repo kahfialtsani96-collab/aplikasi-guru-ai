@@ -47,6 +47,7 @@ export interface BuiltRaporResult {
   faseKurikulum: string
   htmlRaporLengkap: string
   mapelContexts: RaporMapelContextItem[]
+  ekskulContexts: { id: number | null; nama: string }[]
 }
 
 export interface BuildRaporParams {
@@ -344,7 +345,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
   const filteredAcademicMapel = allRows
     .filter((m: any) => {
       const nama = String(m.nama_mapel || '').trim()
-      if (!nama || /qiro|pramuka|ekstra/i.test(nama)) return false
+      if (!nama || /qiro|pramuka|ekstra|shalat berjamaah/i.test(nama)) return false
       // Presentasi dihapus dari rapor SMK (Ketua, 14 Des 2026)
       if (isSmk && /presentasi/i.test(nama)) return false
       // Bahasa Lampung tidak ada di jenjang SMK (Ketua, 15 Des 2026)
@@ -493,6 +494,12 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
     hasNilaiQiroah && nilaiQiroahNum !== null
       ? getPredikatRapor(nilaiQiroahNum, "Qiro'ah & Tahfidz")
       : null
+  const rowShalat = (nilaiSiswa || []).find((n: any) => /shalat berjamaah/i.test(n.mata_pelajaran || ''))
+  const { hasNilai: hasNilaiShalat, avgNum: nilaiShalatNum } = resolveNilaiAkhir(rowShalat)
+  const predikatShalat =
+    hasNilaiShalat && nilaiShalatNum !== null
+      ? getPredikatRapor(nilaiShalatNum, 'Shalat Berjamaah & Adab Islami')
+      : getPredikatRapor(90, 'Shalat Berjamaah & Adab Islami')
 
   const mapelContexts: RaporMapelContextItem[] = []
   const groupedSections = new Map<string, typeof filteredAcademicMapel>()
@@ -832,8 +839,8 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
             <tr>
               <td style="text-align: center;">2</td>
               <td><b>Shalat Berjamaah &amp; Adab Islami</b></td>
-              <td data-ekskul-predikat="SHALAT BERJAMAAH &amp; ADAB ISLAMI" style="text-align: center; font-weight: bold;">A (Sangat Baik)</td>
-              <td data-ekskul-desc="SHALAT BERJAMAAH &amp; ADAB ISLAMI" style="font-size: 8.8pt;">${getDeskripsiEkskulByPredikat('SHALAT BERJAMAAH & ADAB ISLAMI', 'A')}</td>
+              <td data-ekskul-predikat="SHALAT BERJAMAAH &amp; ADAB ISLAMI" style="text-align: center; font-weight: bold;">${predikatShalat.huruf} (${predikatShalat.keterangan})</td>
+              <td data-ekskul-desc="SHALAT BERJAMAAH &amp; ADAB ISLAMI" style="font-size: 8.8pt;">${getDeskripsiEkskulByPredikat('SHALAT BERJAMAAH & ADAB ISLAMI', predikatShalat.huruf)}</td>
             </tr>
           </tbody>
         </table>
@@ -993,6 +1000,10 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
     faseKurikulum,
     htmlRaporLengkap,
     mapelContexts,
+    ekskulContexts: [
+      ...mapelEkskul.map((m) => ({ id: m.id, nama: m.nama })),
+      { id: null, nama: 'SHALAT BERJAMAAH & ADAB ISLAMI' },
+    ],
   }
 }
 
