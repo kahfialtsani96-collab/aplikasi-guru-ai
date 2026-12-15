@@ -329,6 +329,17 @@ export default function RaporPreviewModal({
 
       if (error) throw error
 
+      const absensiUpdate: Record<string, number> = {}
+      raporPreviewRef.current.querySelectorAll<HTMLElement>('[data-absensi]').forEach((el) => {
+        const key = el.getAttribute('data-absensi') || ''
+        const val = parseInt((el.textContent || '').trim(), 10)
+        if (key && Number.isFinite(val)) absensiUpdate[key] = val
+      })
+      if (Object.keys(absensiUpdate).length > 0) {
+        const { error: absError } = await supabase.from('siswa').update(absensiUpdate).eq('id', siswaId)
+        if (absError) throw absError
+      }
+
       setSaveStatusMsg(`✅ ${rows.length} nilai tersimpan!`)
     } catch (err: any) {
       console.error('Error menyimpan nilai rapor:', err)

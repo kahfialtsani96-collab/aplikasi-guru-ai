@@ -478,9 +478,9 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
   })
 
   const statusList = Array.from(presensiHarianMap.values())
-  const sakit = statusList.filter((st) => st === 'SAKIT').length
-  const izin = statusList.filter((st) => st === 'IZIN').length
-  const alpa = statusList.filter((st) => st === 'ALPA').length
+  const sakit = targetSiswa.rapor_sakit ?? statusList.filter((st) => st === 'SAKIT').length
+  const izin = targetSiswa.rapor_izin ?? statusList.filter((st) => st === 'IZIN').length
+  const alpa = targetSiswa.rapor_alfa ?? statusList.filter((st) => st === 'ALPA').length
 
   const findNilaiRow = (mapelId: number, mapelNama: string) => {
     const rows = nilaiSiswa || []
@@ -966,15 +966,15 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
               <table class="table-data">
                 <tr>
                   <td style="width: 65%;">1. Sakit</td>
-                  <td style="width: 35%; text-align: center;"><b>${sakit}</b> hari</td>
+                  <td style="width: 35%; text-align: center;"><b data-absensi="rapor_sakit">${sakit}</b> hari</td>
                 </tr>
                 <tr>
                   <td>2. Izin</td>
-                  <td style="text-align: center;"><b>${izin}</b> hari</td>
+                  <td style="text-align: center;"><b data-absensi="rapor_izin">${izin}</b> hari</td>
                 </tr>
                 <tr>
                   <td>3. Tanpa Keterangan</td>
-                  <td style="text-align: center;"><b>${alpa}</b> hari</td>
+                  <td style="text-align: center;"><b data-absensi="rapor_alfa">${alpa}</b> hari</td>
                 </tr>
               </table>
             </td>
