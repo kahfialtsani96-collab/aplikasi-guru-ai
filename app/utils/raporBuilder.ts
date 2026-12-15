@@ -337,7 +337,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
 
   if (!isSmk && (gradeWeight === 8 || gradeWeight === 9)) {
     finalNamaKepsek = 'MUZAINI AL KAHFI'
-    finalNipKepsek = 'NUPTK. -'
+    finalNipKepsek = 'NUPTK. 1358774675130303'
   }
 
   const namaSatuanPendidikan = isSmk ? 'SMK MUNA MUSTOFA' : (gradeWeight === 8 || gradeWeight === 9) ? 'MTs MUNA MUSTOFA' : 'SMP MUNA MUSTOFA'
