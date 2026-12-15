@@ -587,7 +587,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
   // Logo & Watermark dinamis SMP vs SMK (khusus Halaman 2, 3, & 4; fallback ke logo-smp.jpg)
   const logoUnitUrl = isSmk ? `${originUrl}/logo-smk.png` : `${originUrl}/logo-smp.jpg`
   const pageWatermarkHtml = `
-    <div class="page-watermark" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.18; z-index: 0; pointer-events: none; print-color-adjust: exact; -webkit-print-color-adjust: exact;">
+    <div class="page-watermark" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.22; z-index: 0; pointer-events: none; print-color-adjust: exact; -webkit-print-color-adjust: exact;">
       <img src="${logoUnitUrl}" onerror="this.onerror=null;this.src='${originUrl}/logo-smp.jpg'" alt="Watermark Unit" style="width: 360px; height: 360px; object-fit: contain; print-color-adjust: exact; -webkit-print-color-adjust: exact;" />
     </div>
   `
@@ -596,11 +596,11 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
   const kopRaporHtml = !isSmk
     ? `<img src="${originUrl}/kop-surat.png" alt="Kop Surat SMP" style="width: 100%; height: auto; display: block;" />`
     : `
-      <div style="border-bottom: 3px double #000; padding-bottom: 6px; margin-bottom: 4px; text-align: center;">
-        <div style="display: inline-block; vertical-align: middle;">
-          <img src="${originUrl}/logo-smk.png" alt="Logo SMK" style="width: 118px; height: 118px; object-fit: contain; margin-right: 12px;" onerror="this.style.display='none';" />
+      <div style="border-bottom: 3px double #000; padding-bottom: 6px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 14px;">
+        <div style="flex: 0 0 auto;">
+          <img src="${originUrl}/logo-smk.png" alt="Logo SMK" style="width: 104px; height: 104px; object-fit: contain; display: block;" onerror="this.style.display='none';" />
         </div>
-        <div style="display: inline-block; vertical-align: middle; text-align: center;">
+        <div style="text-align: center;">
           <p style="margin: 0; font-size: 11pt; font-weight: bold; letter-spacing: 0.5px;">YAYASAN PONDOK PESANTREN MUNA MUSTOFA LAMPUNG</p>
           <h2 style="margin: 3px 0; font-size: 16pt; font-weight: bold; letter-spacing: 0.8px;">SMK MUNA MUSTOFA</h2>
           <p style="margin: 0; font-size: 10pt; font-weight: bold;">Kompetensi Keahlian: Desain Komunikasi Visual (DKV)</p>
@@ -759,8 +759,8 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
 
         <table class="table-identitas" style="margin-bottom: 12px; font-size: 9.5pt;">
           <tr>
-            <td style="width: 18%;">Nama Peserta Didik</td>
-            <td style="width: 36%;">: <b>${targetSiswa.nama_lengkap.toUpperCase()}</b></td>
+            <td style="width: 20%; white-space: nowrap;">Nama Peserta Didik</td>
+            <td style="width: 34%;">: <b>${targetSiswa.nama_lengkap.toUpperCase()}</b></td>
             <td style="width: 18%;">Kelas / Fase</td>
             <td style="width: 28%;">: <b>${namaKelasStr} / Fase ${faseKurikulum}</b></td>
           </tr>
@@ -806,8 +806,8 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
         <!-- Header Mini Identitas Siswa agar lembar ke-4 tetap jelas kepemilikannya -->
         <table class="table-identitas" style="margin-bottom: 14px; font-size: 9.5pt; border-bottom: 1.5px solid #000; padding-bottom: 6px;">
           <tr>
-            <td style="width: 18%;">Nama Peserta Didik</td>
-            <td style="width: 36%;">: <b>${targetSiswa.nama_lengkap.toUpperCase()}</b></td>
+            <td style="width: 20%; white-space: nowrap;">Nama Peserta Didik</td>
+            <td style="width: 34%;">: <b>${targetSiswa.nama_lengkap.toUpperCase()}</b></td>
             <td style="width: 18%;">Kelas / Fase</td>
             <td style="width: 28%;">: <b>${namaKelasStr} / Fase ${faseKurikulum}</b></td>
           </tr>
