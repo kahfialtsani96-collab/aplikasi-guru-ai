@@ -209,6 +209,20 @@ function isMapelMatchSemester(semesterMapel: string | null | undefined, selected
 }
 
 
+// Nama resmi mapel untuk tampilan rapor: singkatan di master data
+// ditampilkan dengan nama aslinya (Ketua, 15 Des 2026).
+function namaResmiMapelRapor(nama: string): string {
+  const n = nama.trim().toUpperCase()
+  if (n === 'PAI') return 'PENDIDIKAN AGAMA ISLAM'
+  if (n === 'PPKN' || n === 'PKN') return 'PENDIDIKAN PANCASILA DAN KEWARGANEGARAAN'
+  if (n === 'PJOK' || n === 'PJOK/EKS') return 'PENDIDIKAN JASMANI, OLAHRAGA, DAN KESEHATAN'
+  if (n === 'DKV') return 'DESAIN KOMUNIKASI VISUAL'
+  if (n === 'IPA') return 'ILMU PENGETAHUAN ALAM'
+  if (n === 'IPS') return 'ILMU PENGETAHUAN SOSIAL'
+  if (n === 'SBK') return 'SENI BUDAYA DAN KETERAMPILAN'
+  return nama.trim()
+}
+
 // Urutan resmi mapel rapor SMK (Ketua, 13 Des 2026):
 // PAI, PKN, B. Indonesia, MTK, Sejarah Indonesia, B. Inggris, Informatika,
 // Kewirausahaan, SBK, PJOK, DKV, lalu Qiro'ah & Pramuka (ekskul).
@@ -321,6 +335,8 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
       if (!nama || /qiro|pramuka|ekstra/i.test(nama)) return false
       // Presentasi dihapus dari rapor SMK (Ketua, 14 Des 2026)
       if (isSmk && /presentasi/i.test(nama)) return false
+      // Bahasa Lampung tidak ada di jenjang SMK (Ketua, 15 Des 2026)
+      if (isSmk && /bahasa lampung|aksara lampung/i.test(nama)) return false
 
       const mJenjang = String(m.jenjang || 'SMP').trim().toUpperCase()
       if (!isSmk) {
@@ -335,7 +351,8 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
     })
     .map((m: any) => ({
       id: m.id,
-      nama: String(m.nama_mapel).trim(),
+      nama: namaResmiMapelRapor(String(m.nama_mapel)),
+      namaAsli: String(m.nama_mapel).trim(),
       kelompok: isSmk ? 'A. Mata Pelajaran' : normalizeKelompokMapel(m.kelompok, unitSiswa),
       urutan: m.urutan ?? 999,
     }))
@@ -488,12 +505,12 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
       `
 
       items.forEach((mapel, idx) => {
-        const rowN = findNilaiRow(mapel.id, mapel.nama) || {}
+        const rowN = findNilaiRow(mapel.id, mapel.namaAsli) || {}
         const { hasNilai, avgNum } = resolveNilaiAkhir(rowN)
         const predObj =
           hasNilai && avgNum !== null ? getPredikatRapor(avgNum, mapel.nama) : null
 
-        const materiJurnal = materiPerMapelMap.get(mapel.nama.toLowerCase()) || ''
+        const materiJurnal = materiPerMapelMap.get(mapel.namaAsli.toLowerCase()) || ''
         mapelContexts.push({
           id: mapel.id,
           nama: mapel.nama,
@@ -502,7 +519,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
         })
 
         const aiTextRaw =
-          aiDescriptions[String(mapel.id)] || aiDescriptions[mapel.nama] || ''
+          aiDescriptions[String(mapel.id)] || aiDescriptions[mapel.namaAsli] || aiDescriptions[mapel.nama] || ''
         const finalDeskripsi = aiTextRaw
           ? clampCapaianText(aiTextRaw, unitSiswa)
           : getDeskripsiTetapRapor(mapel.nama, hasNilai ? avgNum : null)
