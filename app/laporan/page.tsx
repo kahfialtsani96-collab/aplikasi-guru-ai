@@ -3114,13 +3114,16 @@ export default function LaporanPage() {
             body { font-family: 'Times New Roman', Times, serif; color: #000; line-height: 1.35; font-size: 10pt; margin: 0; padding: 0; }
             .page-section {
               position: relative;
+              min-height: 27.3cm;
+              box-sizing: border-box;
+              page-break-inside: avoid;
             }
             .page-watermark {
               position: absolute;
               top: 50%;
               left: 50%;
               transform: translate(-50%, -50%);
-              opacity: 0.06;
+              opacity: 0.18;
               z-index: 0;
               pointer-events: none;
             }
@@ -3128,7 +3131,7 @@ export default function LaporanPage() {
             .cover-box {
               border: 3px double #000;
               padding: 28px 24px;
-              min-height: 25.5cm;
+              min-height: 27.3cm;
               box-sizing: border-box;
             }
             .table-identitas { width: 100%; border: none; border-collapse: collapse; margin-bottom: 10px; font-size: 10pt; }
@@ -3141,7 +3144,7 @@ export default function LaporanPage() {
           </style>
         <style>
           @page { margin: 0; }
-          body { padding: 1.2cm 1.4cm !important; }
+          body { padding: 1.2cm 1.4cm 0 1.4cm !important; }
         </style>
         </head>
         <body>

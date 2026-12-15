@@ -479,7 +479,7 @@ export default function RaporPreviewModal({
               top: 50%;
               left: 50%;
               transform: translate(-50%, -50%);
-              opacity: 0.06;
+              opacity: 0.16;
               z-index: 0;
               pointer-events: none;
             }
