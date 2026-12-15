@@ -1010,6 +1010,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
                 Mengetahui,<br/>
                 <strong>Orang Tua / Wali Peserta Didik</strong><br/><br/><br/><br/>
                 ( .................................................... )
+                ${(gradeWeight === 8 || gradeWeight === 9) && targetSiswa.nisn ? `<br/><img src="/qr-rapor/${targetSiswa.nisn}.png" style="width:72px;height:72px;margin-top:8px;" onerror="this.style.display='none'" />` : ''}
               </td>
               <td style="width: 10%; border: none;"></td>
               <td style="width: 45%; border: none; text-align: center; vertical-align: top;">
