@@ -340,7 +340,7 @@ export default function RaporPreviewModal({
         if (absError) throw absError
       }
 
-      setSaveStatusMsg(`✅ ${rows.length} nilai tersimpan!`)
+      setSaveStatusMsg(`✅ ${rows.length} nilai tersimpan! Sakit ${absensiUpdate.rapor_sakit ?? '-'} Izin ${absensiUpdate.rapor_izin ?? '-'}`)
     } catch (err: any) {
       console.error('Error menyimpan nilai rapor:', err)
       setSaveStatusMsg(`❌ Gagal menyimpan nilai: ${err.message || 'Terjadi kesalahan'}`)
