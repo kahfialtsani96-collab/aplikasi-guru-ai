@@ -528,14 +528,15 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
     groupedSections.set(m.kelompok, list)
   })
 
+  const sembunyikanKkmPredikat = !isSmk && (gradeWeight === 8 || gradeWeight === 9)
   let academicTableRowsHtml = ''
   if (groupedSections.size === 0) {
-    academicTableRowsHtml = `<tr><td colspan="6" style="text-align: center;">Belum ada mata pelajaran ${unitSiswa} terdaftar di database.</td></tr>`
+    academicTableRowsHtml = `<tr><td colspan="${sembunyikanKkmPredikat ? 4 : 6}" style="text-align: center;">Belum ada mata pelajaran ${unitSiswa} terdaftar di database.</td></tr>`
   } else {
     Array.from(groupedSections.entries()).forEach(([kelompokTitle, items]) => {
       academicTableRowsHtml += `
         <tr>
-          <td colspan="6" style="background-color: #e2e8f0; font-weight: bold; font-size: 9.2pt; padding: 5px 6px;">
+          <td colspan="${sembunyikanKkmPredikat ? 4 : 6}" style="background-color: #e2e8f0; font-weight: bold; font-size: 9.2pt; padding: 5px 6px;">
             ${kelompokTitle}
           </td>
         </tr>
@@ -567,13 +568,11 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
           <tr>
             <td style="text-align: center; padding: ${cellPadding};">${idx + 1}</td>
             <td style="padding: ${cellPadding};"><b>${mapel.nama}</b></td>
-            <td style="text-align: center; padding: ${cellPadding};">75</td>
+            ${sembunyikanKkmPredikat ? '' : `<td style="text-align: center; padding: ${cellPadding};">75</td>`}
             <td style="text-align: center; font-weight: bold; font-size: 10pt; padding: ${cellPadding};">
               ${hasNilai ? avgNum : '-'}
             </td>
-            <td style="text-align: center; font-weight: bold; white-space: nowrap; font-size: 8.8pt; padding: ${cellPadding};">
-              ${predObj ? `${predObj.huruf} (${predObj.keterangan})` : '-'}
-            </td>
+            ${sembunyikanKkmPredikat ? '' : `<td style="text-align: center; font-weight: bold; white-space: nowrap; font-size: 8.8pt; padding: ${cellPadding};">${predObj ? `${predObj.huruf} (${predObj.keterangan})` : '-'}</td>`}
             <td data-mapel-desc-id="${mapel.id}" data-mapel-desc-name="${mapel.nama}" style="font-size: 8.6pt; text-align: justify; padding: ${cellPadding};">
               ${finalDeskripsi}
             </td>
@@ -805,10 +804,10 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
             <tr>
               <th style="width: 5%; text-align: center;">No</th>
               <th style="width: 26%; text-align: left;">Mata Pelajaran</th>
-              <th style="width: 7%; text-align: center;">KKM</th>
+              ${sembunyikanKkmPredikat ? '' : '<th style="width: 7%; text-align: center;">KKM</th>'}
               <th style="width: 10%; text-align: center;">Nilai Akhir</th>
-              <th style="width: 13%; text-align: center;">Predikat</th>
-              <th style="width: 39%; text-align: left;">Capaian Kompetensi</th>
+              ${sembunyikanKkmPredikat ? '' : '<th style="width: 13%; text-align: center;">Predikat</th>'}
+              <th style="width: ${sembunyikanKkmPredikat ? 59 : 39}%; text-align: left;">Capaian Kompetensi</th>
             </tr>
           </thead>
           <tbody>
