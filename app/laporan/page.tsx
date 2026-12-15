@@ -1985,7 +1985,7 @@ export default function LaporanPage() {
             </style>
           <style>
             @page { margin: 18mm 15mm 16mm 15mm; }
-            body { padding: 0 !important; }
+            body { padding: 1.2cm 1.4cm !important; }
           </style>
           </head>
           <body>
@@ -3114,9 +3114,7 @@ export default function LaporanPage() {
             body { font-family: 'Times New Roman', Times, serif; color: #000; line-height: 1.35; font-size: 10pt; margin: 0; padding: 0; }
             .page-section {
               position: relative;
-              min-height: 27.3cm;
               box-sizing: border-box;
-              page-break-inside: avoid;
             }
             .page-watermark {
               position: absolute;
@@ -3131,7 +3129,7 @@ export default function LaporanPage() {
             .cover-box {
               border: 3px double #000;
               padding: 28px 24px;
-              min-height: 27.3cm;
+              min-height: 25.5cm;
               box-sizing: border-box;
             }
             .table-identitas { width: 100%; border: none; border-collapse: collapse; margin-bottom: 10px; font-size: 10pt; }
@@ -3143,8 +3141,8 @@ export default function LaporanPage() {
             .page-break { page-break-before: always; }
           </style>
         <style>
-          @page { margin: 0; }
-          body { padding: 1.2cm 1.4cm 0 1.4cm !important; }
+          @page { margin: 1.2cm 1.4cm; }
+          body { padding: 1.2cm 1.4cm !important; }
         </style>
         </head>
         <body>
@@ -3493,7 +3491,7 @@ export default function LaporanPage() {
               th, td { border: 1px solid #000; padding: 6px; }
             </style>
           <style>
-            @page { margin: 0; }
+            @page { margin: 1.2cm 1.4cm; }
             body { padding: 1.5cm !important; }
           </style>
           </head>
