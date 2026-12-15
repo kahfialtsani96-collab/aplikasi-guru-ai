@@ -826,8 +826,8 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
             <tr>
               <td style="text-align: center;">1</td>
               <td><b>Qiro&apos;ah &amp; Tahsin Al-Qur&apos;an</b></td>
-              <td data-ekskul-predikat="QIRO'AH" style="text-align: center; font-weight: bold;">${predikatQiroah ? `${predikatQiroah.huruf} (${predikatQiroah.keterangan})` : '-'}</td>
-              <td data-ekskul-desc="QIRO'AH" style="font-size: 8.8pt;">${predikatQiroah ? getDeskripsiEkskulByPredikat("QIRO'AH", predikatQiroah.huruf) : 'Belum ada penilaian Qiro&apos;ah &amp; Tahsin Al-Qur&apos;an pada semester ini.'}</td>
+              <td data-ekskul-predikat="QIRO'AH PEMBIASAAN" style="text-align: center; font-weight: bold;">${predikatQiroah ? `${predikatQiroah.huruf} (${predikatQiroah.keterangan})` : '-'}</td>
+              <td data-ekskul-desc="QIRO'AH PEMBIASAAN" style="font-size: 8.8pt;">${predikatQiroah ? getDeskripsiEkskulByPredikat("QIRO'AH", predikatQiroah.huruf) : 'Belum ada penilaian Qiro&apos;ah &amp; Tahsin Al-Qur&apos;an pada semester ini.'}</td>
             </tr>
             <tr>
               <td style="text-align: center;">2</td>
