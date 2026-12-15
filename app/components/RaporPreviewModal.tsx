@@ -6,6 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import {
   generateAiCapaianRapor,
   getPredikatRapor,
+  getDeskripsiEkskulByPredikat,
   RaporMapelContextItem,
 } from '../utils/raporBuilder'
 
@@ -106,6 +107,18 @@ export default function RaporPreviewModal({
     })
 
     return nilaiLayar
+  }
+
+
+  const handleEkskulPredikatBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement
+    const nama = target.getAttribute?.('data-ekskul-predikat')
+    if (!nama || !raporPreviewRef.current) return
+    const huruf = (target.textContent || '').trim().toUpperCase().charAt(0)
+    const desc = raporPreviewRef.current.querySelector<HTMLElement>(`[data-ekskul-desc="${nama}"]`)
+    if (desc) desc.textContent = getDeskripsiEkskulByPredikat(nama, huruf)
+    const keterangan: Record<string, string> = { A: 'Sangat Baik', B: 'Baik', C: 'Cukup Baik', D: 'Perlu Bimbingan' }
+    if (keterangan[huruf]) target.textContent = `${huruf} (${keterangan[huruf]})`
   }
 
   const handleGenerateAiDescriptions = async () => {
@@ -433,6 +446,7 @@ export default function RaporPreviewModal({
           <div
             ref={raporPreviewRef}
             contentEditable={true}
+            onBlur={handleEkskulPredikatBlur}
             suppressContentEditableWarning={true}
             className="rapor-paper-canvas max-w-[21cm] mx-auto focus:outline-none"
             dangerouslySetInnerHTML={{ __html: htmlContent }}

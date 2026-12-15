@@ -141,6 +141,14 @@ const TEMPLATE_DESKRIPSI: { kata: string[]; teks: Record<RentangDeskripsi, strin
   { kata: ['PRAMUKA'], teks: { A: 'Menunjukkan kedisiplinan, kemandirian, tanggung jawab, dan kepemimpinan yang sangat baik serta aktif bekerja sama dalam kegiatan Pramuka.', B: 'Menunjukkan kedisiplinan, kemandirian, dan tanggung jawab yang baik serta aktif bekerja sama dalam kegiatan Pramuka.', C: 'Menunjukkan kedisiplinan dan tanggung jawab yang cukup baik dalam kegiatan Pramuka, perlu peningkatan dalam kemandirian, kepemimpinan, dan kerja sama.', D: 'Perlu bimbingan lebih lanjut dalam kedisiplinan, kemandirian, tanggung jawab, dan kerja sama pada kegiatan Pramuka.' } },
 ]
 
+export function getDeskripsiEkskulByPredikat(nama: string, predikat: string): string {
+  const huruf = predikat.trim().toUpperCase().charAt(0) as RentangDeskripsi
+  if (!['A', 'B', 'C', 'D'].includes(huruf)) return 'Belum dinilai pada semester ini.'
+  const n = nama.toUpperCase()
+  const tpl = TEMPLATE_DESKRIPSI.find((t) => t.kata.some((k) => n.includes(k)))
+  return tpl ? tpl.teks[huruf] : 'Belum dinilai pada semester ini.'
+}
+
 export function getDeskripsiTetapRapor(namaMapel: string, nilai: number | null): string {
   if (nilai === null || !Number.isFinite(nilai)) return 'Sedang dalam proses penilaian semester.'
   const rentang: RentangDeskripsi = nilai >= 86 ? 'A' : nilai >= 79 ? 'B' : nilai >= 75 ? 'C' : 'D'
@@ -883,8 +891,8 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
                       <tr>
                         <td style="text-align: center;">${idx + 1}</td>
                         <td><b>${m.nama}</b></td>
-                        <td style="text-align: center; font-weight: bold;">${predObj ? `${predObj.huruf} (${predObj.keterangan})` : '-'}</td>
-                        <td style="font-size: 8.8pt;">${predObj ? getDeskripsiTetapRapor(m.nama, avg) : 'Belum dinilai pada semester ini.'}</td>
+                        <td data-ekskul-predikat="${m.nama}" style="text-align: center; font-weight: bold;">${predObj ? `${predObj.huruf} (${predObj.keterangan})` : '-'}</td>
+                        <td data-ekskul-desc="${m.nama}" style="font-size: 8.8pt;">${predObj ? getDeskripsiTetapRapor(m.nama, avg) : 'Belum dinilai pada semester ini.'}</td>
                       </tr>
                     `
                     })
