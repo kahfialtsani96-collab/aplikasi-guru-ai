@@ -112,13 +112,14 @@ export default function RaporPreviewModal({
 
   const handleEkskulPredikatBlur = (e: React.FocusEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement
-    const nama = target.getAttribute?.('data-ekskul-predikat')
+    const cell = target.closest?.('[data-ekskul-predikat]') as HTMLElement | null
+    const nama = cell?.getAttribute('data-ekskul-predikat')
     if (!nama || !raporPreviewRef.current) return
-    const huruf = (target.textContent || '').trim().toUpperCase().charAt(0)
+    const huruf = (cell?.textContent || '').trim().toUpperCase().charAt(0)
     const desc = raporPreviewRef.current.querySelector<HTMLElement>(`[data-ekskul-desc="${nama}"]`)
     if (desc) desc.textContent = getDeskripsiEkskulByPredikat(nama, huruf)
     const keterangan: Record<string, string> = { A: 'Sangat Baik', B: 'Baik', C: 'Cukup Baik', D: 'Perlu Bimbingan' }
-    if (keterangan[huruf]) target.textContent = `${huruf} (${keterangan[huruf]})`
+    if (keterangan[huruf] && cell) cell.textContent = `${huruf} (${keterangan[huruf]})`
   }
 
   const handleGenerateAiDescriptions = async () => {
