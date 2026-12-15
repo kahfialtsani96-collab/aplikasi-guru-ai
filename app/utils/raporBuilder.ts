@@ -481,9 +481,10 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
   })
 
   const statusList = Array.from(presensiHarianMap.values())
-  const sakit = targetSiswa.rapor_sakit ?? statusList.filter((st) => st === 'SAKIT').length
-  const izin = targetSiswa.rapor_izin ?? statusList.filter((st) => st === 'IZIN').length
-  const alpa = targetSiswa.rapor_alfa ?? statusList.filter((st) => st === 'ALPA').length
+  const { data: siswaSegar } = await supabase.from('siswa').select('rapor_sakit, rapor_izin, rapor_alfa').eq('id', targetSiswa.id).maybeSingle()
+  const sakit = (siswaSegar?.rapor_sakit ?? targetSiswa.rapor_sakit) ?? statusList.filter((st) => st === 'SAKIT').length
+  const izin = (siswaSegar?.rapor_izin ?? targetSiswa.rapor_izin) ?? statusList.filter((st) => st === 'IZIN').length
+  const alpa = (siswaSegar?.rapor_alfa ?? targetSiswa.rapor_alfa) ?? statusList.filter((st) => st === 'ALPA').length
 
   const findNilaiRow = (mapelId: number, mapelNama: string) => {
     const rows = nilaiSiswa || []
