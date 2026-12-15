@@ -335,8 +335,8 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
     }
   }
 
-  const namaSatuanPendidikan = isSmk ? 'SMK MUNA MUSTOFA' : 'SMP MUNA MUSTOFA'
-  const namaSatuanTitle = isSmk ? 'SMK Muna Mustofa' : 'SMP Muna Mustofa'
+  const namaSatuanPendidikan = isSmk ? 'SMK MUNA MUSTOFA' : (gradeWeight === 8 || gradeWeight === 9) ? 'MTs MUNA MUSTOFA' : 'SMP MUNA MUSTOFA'
+  const namaSatuanTitle = isSmk ? 'SMK Muna Mustofa' : (gradeWeight === 8 || gradeWeight === 9) ? 'MTs Muna Mustofa' : 'SMP Muna Mustofa'
   const npsnSekolah = isSmk ? '- (Menginduk)' : '71407877'
   const alamatResmi = 'Jl. PPTQ Muna Mustofa Kecamatan Gisting Kabupaten Tanggamus'
   const sekolahAsalDefault =
