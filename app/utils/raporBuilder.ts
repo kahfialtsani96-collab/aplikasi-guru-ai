@@ -848,6 +848,12 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
     <div class="page-section" style="position: relative;">
       ${pageWatermarkHtml}
       <div style="position: relative; z-index: 1;">
+        ${(!isSmk && (gradeWeight === 8 || gradeWeight === 9)) ? `
+        <h4 class="section-title">KOKURIKULER</h4>
+        <table class="table-data" style="margin-bottom: 14px;">
+          <tbody><tr><td style="font-size: 9.5pt; line-height: 1.5;">Siswa baik dalam menunjukkan kepedulian terhadap lingkungan melalui pembiasaan hidup bersih, disiplin, dan gotong royong, serta mengembangkan sikap empati, solidaritas, dan kepedulian sosial melalui kegiatan berbagi kepada sesama, serta cinta terhadap ilmu pengetahuan untuk menyongsong masa depan yang cerah dan gemilang.</td></tr></tbody>
+        </table>
+        ` : `
         <!-- Header Mini Identitas Siswa agar lembar ke-4 tetap jelas kepemilikannya -->
         <table class="table-identitas" style="margin-bottom: 14px; font-size: 9.5pt; border-bottom: 1.5px solid #000; padding-bottom: 6px;">
           <tr>
@@ -863,6 +869,8 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
             <td>: ${selectedSemester} / ${selectedTahunAjaran}</td>
           </tr>
         </table>
+
+        `}
 
         <h4 class="section-title">B. PEMBIASAAN KEAGAMAAN &amp; QIRO&apos;AH</h4>
         <table class="table-data" style="margin-bottom: 14px;">
