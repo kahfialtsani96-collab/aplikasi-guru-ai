@@ -3110,11 +3110,15 @@ export default function LaporanPage() {
         <head>
           <title>${titleText}</title>
           <style>
-            @page { margin: 1.2cm 1.4cm; size: A4 portrait; }
+            @page { margin: 0; size: A4 portrait; }
             body { font-family: 'Times New Roman', Times, serif; color: #000; line-height: 1.35; font-size: 10pt; margin: 0; padding: 0; }
             .page-section {
               position: relative;
               box-sizing: border-box;
+              min-height: 27.3cm;
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
             }
             .page-watermark {
               position: absolute;
@@ -3129,7 +3133,7 @@ export default function LaporanPage() {
             .cover-box {
               border: 3px double #000;
               padding: 28px 24px;
-              min-height: 25.5cm;
+              min-height: 27.3cm;
               box-sizing: border-box;
             }
             .table-identitas { width: 100%; border: none; border-collapse: collapse; margin-bottom: 10px; font-size: 10pt; }
@@ -3141,7 +3145,7 @@ export default function LaporanPage() {
             .page-break { page-break-before: always; }
           </style>
         <style>
-          @page { margin: 1.2cm 1.4cm; }
+          @page { margin: 0; }
           body { padding: 1.2cm 1.4cm !important; }
         </style>
         </head>
