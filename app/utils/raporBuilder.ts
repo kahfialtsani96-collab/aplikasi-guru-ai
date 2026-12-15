@@ -966,15 +966,15 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
               <table class="table-data">
                 <tr>
                   <td style="width: 65%;">1. Sakit</td>
-                  <td style="width: 35%; text-align: center;"><b data-absensi="rapor_sakit">${sakit}</b> hari</td>
+                  <td data-absensi="rapor_sakit" style="width: 35%; text-align: center;"><b>${sakit}</b> hari</td>
                 </tr>
                 <tr>
                   <td>2. Izin</td>
-                  <td style="text-align: center;"><b data-absensi="rapor_izin">${izin}</b> hari</td>
+                  <td data-absensi="rapor_izin" style="text-align: center;"><b>${izin}</b> hari</td>
                 </tr>
                 <tr>
                   <td>3. Tanpa Keterangan</td>
-                  <td style="text-align: center;"><b data-absensi="rapor_alfa">${alpa}</b> hari</td>
+                  <td data-absensi="rapor_alfa" style="text-align: center;"><b>${alpa}</b> hari</td>
                 </tr>
               </table>
             </td>
