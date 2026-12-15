@@ -1029,8 +1029,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
                 Mengetahui,<br/>
                 <strong>Kepala ${namaSatuanTitle}</strong><br/>
                 ${renderTtdKepsekVisual('41%', '46%', '68px')}
-                <u><strong>${finalNamaKepsek}</strong></u><br/>
-                ${finalNipKepsek}
+                <span style="display: inline-block; text-align: left;"><u><strong>${finalNamaKepsek}</strong></u><br/>${finalNipKepsek}</span>
               </td>
             </tr>
           </table>
