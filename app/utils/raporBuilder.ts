@@ -602,7 +602,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
       : '........................................................'
 
   // Logo & Watermark dinamis SMP vs SMK (khusus Halaman 2, 3, & 4; fallback ke logo-smp.jpg)
-  const logoUnitUrl = isSmk ? `${originUrl}/logo-smk.png` : `${originUrl}/logo-smp.jpg`
+  const logoUnitUrl = isSmk ? `${originUrl}/logo-smk.png` : (gradeWeight === 8 || gradeWeight === 9) ? `${originUrl}/logo-mts.png` : `${originUrl}/logo-smp.jpg`
   const pageWatermarkHtml = `
     <div class="page-watermark" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.22; z-index: 0; pointer-events: none; print-color-adjust: exact; -webkit-print-color-adjust: exact;">
       <img src="${logoUnitUrl}" onerror="this.onerror=null;this.src='${originUrl}/logo-smp.jpg'" alt="Watermark Unit" style="width: 360px; height: 360px; object-fit: contain; print-color-adjust: exact; -webkit-print-color-adjust: exact;" />
