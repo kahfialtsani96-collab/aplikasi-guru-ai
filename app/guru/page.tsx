@@ -190,7 +190,7 @@ export default function DataGuruPage() {
       initial={{ opacity: 0, x: -60 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
-      className={`h-screen overflow-hidden font-sans flex flex-col selection:bg-indigo-500 selection:text-white relative transition-colors duration-300 ${
+      className={`min-h-screen font-sans flex flex-col selection:bg-indigo-500 selection:text-white relative transition-colors duration-300 ${
         isDarkMode ? 'bg-slate-950 text-slate-100' : 'bg-[#E2E8F0] text-slate-800'
       }`}
     >
@@ -205,7 +205,7 @@ export default function DataGuruPage() {
         />
       </div>
 
-      <div className="relative z-10 flex flex-col h-full flex-1">
+      <div className="relative z-10 flex flex-col min-h-screen">
         
         {/* 2. HEADER TOPBAR GLASSMORPHISM - RESPONSIVE */}
         <header className={`border-b px-4 sm:px-6 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 shrink-0 shadow-xs transition-colors duration-300 ${
@@ -278,8 +278,8 @@ export default function DataGuruPage() {
           </div>
         </header>
 
-        <main className="max-w-6xl w-full mx-auto px-3.5 sm:px-5 pt-3.5 sm:pt-5 pb-1 flex-1 min-h-0 flex flex-col overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-3 max-lg:grid-rows-[auto_minmax(0,1fr)] gap-5 flex-1 min-h-0">
+        <main className="max-w-6xl w-full mx-auto px-3.5 sm:px-5 pt-3.5 sm:pt-5 pb-1 flex-1 flex flex-col">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
             
             {/* FORM INPUT GURU */}
             <form onSubmit={handleSubmit} className={`p-4 sm:p-5 backdrop-blur-md border rounded-2xl flex flex-col justify-between shadow-xs ${
@@ -392,7 +392,7 @@ export default function DataGuruPage() {
             </form>
 
             {/* PANEL DAFTAR GURU */}
-            <div className={`lg:col-span-2 backdrop-blur-md border rounded-2xl p-4 sm:p-5 flex flex-col shadow-xs h-full min-h-0 ${
+            <div className={`lg:col-span-2 backdrop-blur-md border rounded-2xl p-4 sm:p-5 flex flex-col shadow-xs ${
               isDarkMode 
                 ? 'bg-slate-900/90 border-slate-800' 
                 : 'bg-gradient-to-br from-[#c7d2fe]/90 via-[#dbe2fe]/90 to-[#edf2ff]/90 border-indigo-200/80'
@@ -403,7 +403,7 @@ export default function DataGuruPage() {
               </div>
 
               {/* 1. TAMPILAN MOBILE: KARTU LIST (KHUSUS HP - lg:hidden) */}
-              <div className="block lg:hidden flex-1 min-h-0 space-y-3 mt-3 overflow-y-auto pr-1">
+              <div className="block lg:hidden space-y-3 mt-3">
                 {guruList.length === 0 ? (
                   <div className={`p-6 text-center text-xs font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
                     Belum ada data guru terdaftar.
@@ -472,7 +472,7 @@ export default function DataGuruPage() {
               </div>
 
               {/* 2. TAMPILAN DESKTOP: TABEL HTML (hidden lg:block) */}
-              <div className={`hidden lg:block mt-3 flex-1 min-h-0 overflow-y-auto overflow-x-auto rounded-xl border ${isDarkMode ? 'bg-slate-900/90 border-slate-800' : 'bg-white/90 border-indigo-200/80'}`}>
+              <div className={`hidden lg:block mt-3 overflow-x-auto rounded-xl border ${isDarkMode ? 'bg-slate-900/90 border-slate-800' : 'bg-white/90 border-indigo-200/80'}`}>
                 <table className="w-full text-left border-collapse text-xs min-w-[760px]">
                   <thead className={`sticky top-0 z-10 shadow-xs ${isDarkMode ? 'bg-slate-800' : 'bg-indigo-100'}`}>
                     <tr className={`border-b font-extrabold uppercase tracking-wider text-[11px] ${isDarkMode ? 'text-indigo-300 border-slate-700' : 'text-indigo-950 border-indigo-200'}`}>
