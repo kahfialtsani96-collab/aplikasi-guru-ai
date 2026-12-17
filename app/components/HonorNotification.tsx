@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Bell, X, ChevronLeft, ChevronRight, Wallet } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { HONORARIUM_ENABLED } from '@/lib/features'
 
 // Nama bulan Indonesia (sama seperti BLN_NAMES di app/honorarium/page.tsx)
 const BLN_NAMES = [
@@ -92,6 +93,12 @@ function DetailRow({ label, value, strong = false, accent = false }: {
  *   kotak tidak muncul.
  */
 export default function HonorNotification({ isDarkMode }: { isDarkMode: boolean }) {
+  // Honorarium dimatikan sementara: notifikasi honor tidak tampil sama sekali.
+  if (!HONORARIUM_ENABLED) return null
+  return <HonorNotificationInner isDarkMode={isDarkMode} />
+}
+
+function HonorNotificationInner({ isDarkMode }: { isDarkMode: boolean }) {
   const [today, setToday] = useState<Date | null>(null)
   const [rows, setRows] = useState<RekapRow[]>([])
   const [pengaturan, setPengaturan] = useState<PengaturanRow | null>(null)

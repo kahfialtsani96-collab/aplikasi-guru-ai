@@ -9,6 +9,7 @@ import HonorBulanCards, { type BulanCardData, type StatusKartu } from '@/app/com
 import { useDarkMode } from '@/hooks/useDarkMode'
 import DarkModeToggle from '@/app/components/DarkModeToggle'
 import { useAuthRole } from '@/hooks/useAuthRole'
+import { HONORARIUM_ENABLED } from '@/lib/features'
 import {
   Wallet, Settings2, Users, RefreshCw, Plus, Save, CheckCircle2, Trash2,
   CalendarDays, FileCheck2, BadgeCheck, ShieldCheck, X, Landmark,
@@ -957,6 +958,27 @@ function PrintDocument({ mode, paperSize, rows, tarifJp, tarifTransport, isPaid,
 }
 
 export default function HonorariumPage() {
+  // Honorarium dimatikan sementara untuk waktu yang belum ditentukan:
+  // halaman tidak menampilkan data honor dan tidak mengambil data apa pun.
+  if (!HONORARIUM_ENABLED) {
+    return (
+      <main className="flex min-h-screen items-center justify-center p-6">
+        <div className="max-w-md text-center space-y-3">
+          <h1 className="text-lg font-extrabold">Halaman Honorarium Dimatikan Sementara</h1>
+          <p className="text-sm opacity-80">
+            Fitur honorarium sedang dimatikan untuk waktu yang belum ditentukan.
+          </p>
+          <Link href="/" className="inline-block text-sm font-bold underline">
+            Kembali ke Dashboard
+          </Link>
+        </div>
+      </main>
+    )
+  }
+  return <HonorariumPageInner />
+}
+
+function HonorariumPageInner() {
   const { isDarkMode } = useDarkMode()
   const { isOperator } = useAuthRole()
 

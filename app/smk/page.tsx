@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
 import PixelBatSwitcher from '@/app/components/PixelBatSwitcher'
 import HonorNotification from '@/app/components/HonorNotification'
+import { HONORARIUM_ENABLED } from '@/lib/features'
 import { SMK_COLORS, useSmkColor, type SmkColorKey } from './smkTheme'
 import {
   Users,
@@ -577,7 +578,7 @@ export default function SmkDashboardPage() {
       </div>
 
       {/* NOTIFIKASI HONOR — kotak lonceng di atas kelelawar; muncul tgl 27, hilang bila lunas */}
-      <HonorNotification isDarkMode={true} />
+      {HONORARIUM_ENABLED && <HonorNotification isDarkMode={true} />}
     </div>
   )
 }

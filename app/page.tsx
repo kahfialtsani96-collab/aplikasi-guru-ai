@@ -11,6 +11,7 @@ import PixelBatSwitcher from '@/app/components/PixelBatSwitcher'
 import HonorNotification from '@/app/components/HonorNotification'
 import DarkModeToggle from '@/app/components/DarkModeToggle'
 import DynamicIslandNotification, { type Accent } from '@/app/components/DynamicIslandNotification'
+import { HONORARIUM_ENABLED } from '@/lib/features'
 import {
   Users,
   School,
@@ -136,7 +137,7 @@ export default function DashboardPage() {
           const isKepsekRole = jabatanLower.includes('kepala') && !jabatanLower.includes('smk')
           const isYayasanRole = jabatanLower.includes('yayasan')
           const isBendaharaRole = jabatanLower.includes('bendahara')
-          if (isKepsekRole || isYayasanRole || isBendaharaRole) {
+          if (HONORARIUM_ENABLED && (isKepsekRole || isYayasanRole || isBendaharaRole)) {
             const { data: rekapData } = await supabase
               .from('honorarium_rekap')
               .select('periode, disahkan_kepsek_at, disahkan_yayasan_at, status, confirmed_at')
@@ -394,7 +395,7 @@ export default function DashboardPage() {
         </header>
 
         <main className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6 sm:space-y-8">
-          {honorNotif && (
+          {HONORARIUM_ENABLED && honorNotif && (
             <DynamicIslandNotification
               title={honorNotif.title}
               subtitle={honorNotif.subtitle}
@@ -1225,6 +1226,7 @@ export default function DashboardPage() {
                 </Link>
               </div>
 
+              {HONORARIUM_ENABLED && (
               <div
                 className={`backdrop-blur-md border rounded-2xl p-5 sm:p-6 space-y-4 hover:shadow-md transition ${
                   isDarkMode
@@ -1280,6 +1282,7 @@ export default function DashboardPage() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
+              )}
             </div>
           </div>
 
@@ -1311,7 +1314,7 @@ export default function DashboardPage() {
       )}
 
       {/* NOTIFIKASI HONOR — kotak lonceng di atas kelelawar; muncul tgl 27, hilang bila lunas */}
-      <HonorNotification isDarkMode={isDarkMode} />
+      {HONORARIUM_ENABLED && <HonorNotification isDarkMode={isDarkMode} />}
 
     </motion.div>
   )
