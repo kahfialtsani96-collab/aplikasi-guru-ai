@@ -617,6 +617,14 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
       <img src="${logoUnitUrl}" onerror="this.onerror=null;this.src='${originUrl}/logo-smp.jpg'" alt="Watermark Unit" style="width: 360px; height: 360px; object-fit: contain; print-color-adjust: exact; -webkit-print-color-adjust: exact;" />
     </div>
   `
+  // Halaman akademik SMK: watermark digeser sedikit ke bawah dan diperkecil
+  // sangat sedikit agar ujung atas logo tidak tertutup latar opak baris
+  // kelompok/header tabel saat dicetak. Opasitas tetap sama.
+  const pageWatermarkAkademikHtml = isSmk ? `
+    <div class="page-watermark page-watermark-akademik-smk" style="position: absolute; top: 54%; left: 50%; transform: translate(-50%, -50%); opacity: 0.22; z-index: 0; pointer-events: none; print-color-adjust: exact; -webkit-print-color-adjust: exact;">
+      <img src="${logoUnitUrl}" onerror="this.onerror=null;this.src='${originUrl}/logo-smp.jpg'" alt="Watermark Unit" style="width: 350px; height: 350px; object-fit: contain; print-color-adjust: exact; -webkit-print-color-adjust: exact;" />
+    </div>
+  ` : pageWatermarkHtml
 
   // Kop Surat Halaman 3 (SMK fallback ke header teks resmi jika kop-smk.png belum tersedia)
   const kopRaporHtml = !isSmk && (gradeWeight === 8 || gradeWeight === 9)
@@ -790,7 +798,7 @@ export async function buildRaporDocument(params: BuildRaporParams): Promise<Buil
 
     <!-- ==================== HALAMAN 3: CAPAIAN KOMPETENSI AKADEMIK (NILAI & DESKRIPSI) ==================== -->
     <div class="page-section" style="position: relative;">
-      ${pageWatermarkHtml}
+      ${pageWatermarkAkademikHtml}
       <div style="position: relative; z-index: 1;">
         <div style="text-align: center; margin-bottom: 10px;">
           ${kopRaporHtml}
