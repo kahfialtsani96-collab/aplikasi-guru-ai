@@ -17,11 +17,11 @@ export async function POST(req: Request) {
       ...kbcData
     } = body
 
-    const apiKey = (process.env.MERCURY_API_KEY || '').replace(/['"]/g, '').trim()
+    const apiKey = (process.env.INFERAFT_API_KEY || process.env.MERCURY_API_KEY || '').replace(/['"]/g, '').trim()
 
     if (!apiKey) {
       return NextResponse.json(
-        { error: 'API Key Mercury (MERCURY_API_KEY) tidak terkonfigurasi di backend (.env.local / Vercel)' },
+        { error: 'API Key Inferaft (INFERAFT_API_KEY) tidak terkonfigurasi di backend (.env.local / Vercel)' },
         { status: 400 }
       )
     }
@@ -62,17 +62,17 @@ export async function POST(req: Request) {
       ? `Jenjang: SMK (Sekolah Menengah Kejuruan) — Kompetensi Keahlian: ${jurusanResmi}. Gunakan pendekatan vokasi/industri kreatif, studi kasus proyek klien (client brief), standar teknis produksi media visual, tipografi, tata letak, fotografi/videografi, dan kesiapan kerja dunia industri (DUDI) sesuai Kurikulum Merdeka SMK Fase E/F.`
       : `Jenjang: SMP (Sekolah Menengah Pertama) Kurikulum Merdeka Fase D.`
 
-    // Helper pemanggil API Inception Labs Mercury
-    const callMercuryAPI = async (
+    // Helper pemanggil API Inferaft DeepSeek
+    const callInferaftAPI = async (
       systemPrompt: string,
       userPrompt: string,
       maxTokens: number,
       temperature: number,
       history: { role: string; content: string }[] = []
     ) => {
-      const endpointUrl = 'https://api.inceptionlabs.ai/v1/chat/completions'
-      const modelsToTry = ['mercury-2', 'mercury-coder-small']
-      let lastErrorMsg = 'Gagal menghubungi server Inception Labs AI'
+      const endpointUrl = 'https://inferaft.com/v1/chat/completions'
+      const modelsToTry = ['deepseek-v4.1-flash']
+      let lastErrorMsg = 'Gagal menghubungi server Inferaft AI'
       let lastStatus = 500
 
       for (const modelName of modelsToTry) {
@@ -99,13 +99,13 @@ export async function POST(req: Request) {
         try {
           parsed = JSON.parse(rawText)
         } catch {
-          lastErrorMsg = `Inception Labs merespons non-JSON (${res.status}): ${rawText.substring(0, 150)}`
+          lastErrorMsg = `Inferaft merespons non-JSON (${res.status}): ${rawText.substring(0, 150)}`
           lastStatus = res.status || 500
           continue
         }
 
         if (res.ok) {
-          return { ok: true, data: parsed }
+          return { ok: true, data: parsed, provider: 'inferaft', model: modelName }
         }
 
         lastStatus = res.status
@@ -161,7 +161,7 @@ Aturan Penulisan WAJIB:
   }
 }`
 
-      const apiRes = await callMercuryAPI(systemPrompt, userPrompt, 4096, 0.4)
+      const apiRes = await callInferaftAPI(systemPrompt, userPrompt, 4096, 0.4)
       if (!apiRes.ok) {
         return NextResponse.json({ error: apiRes.error }, { status: apiRes.status || 500 })
       }
@@ -325,7 +325,7 @@ Instruksi Format WAJIB:
 
     // Gunakan temperature lebih rendah (0.35) untuk soal agar presisi tinggi & tidak halusinasi
     const tempToUse = activeTool === 'soal' ? 0.35 : 0.7
-    const apiRes = await callMercuryAPI(
+    const apiRes = await callInferaftAPI(
       systemPrompt,
       userPrompt,
       8192,
@@ -335,7 +335,7 @@ Instruksi Format WAJIB:
 
     if (!apiRes.ok) {
       return NextResponse.json(
-        { error: apiRes.error || 'Gagal memproses permintaan ke Mercury AI' },
+        { error: apiRes.error || 'Gagal memproses permintaan ke Inferaft AI' },
         { status: apiRes.status || 500 }
       )
     }
